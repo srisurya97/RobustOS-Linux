@@ -1,7 +1,3 @@
 # The launcher's first contents: what works here (calls and messages stay in the app list until the modem is on)
 [com.lomiri.Shell.Launcher]
-items=['application:///lomiri-system-settings.desktop', 'application:///org.gnome.Snapshot.desktop', 'application:///lomiri-gallery-app.desktop', 'application:///morph-browser.desktop', 'application:///lomiri-music-app.desktop', 'application:///lomiri-filemanager-app.desktop', 'application:///lomiri-terminal-app.desktop']
-
-# The camera fills the screen
-[org.gnome.Snapshot]
-is-maximized=true
+items=['application:///lomiri-system-settings.desktop', 'application:///org.kde.plasma.camera.desktop', 'application:///lomiri-gallery-app.desktop', 'application:///morph-browser.desktop', 'application:///lomiri-music-app.desktop', 'application:///lomiri-filemanager-app.desktop', 'application:///lomiri-terminal-app.desktop']

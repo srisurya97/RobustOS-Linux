@@ -1,0 +1,12 @@
+# Goes before the package's own entry. Lomiri gives apps that are not made for it a window counted twice in its scale: up to 1.17
+# this one still fits (it wants 350 units of width), the font makes up for the rest.
+[Desktop Entry]
+Type=Application
+Name=Camera
+Comment=Photos and videos
+Exec=env QT_SCALE_FACTOR=1.17 QT_FONT_DPI=150 QT_ENABLE_HIGHDPI_SCALING=1 QT_QUICK_CONTROLS_STYLE=org.kde.desktop QT_QPA_PLATFORMTHEME=generic XDG_CURRENT_DESKTOP=KDE plasma-camera
+Icon=camera-app
+Categories=Qt;KDE;Graphics;
+X-Lomiri-Touch=true
+X-Lomiri-Single-Instance=true
+X-Lomiri-Splash-Color=#000000

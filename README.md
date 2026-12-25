@@ -9,7 +9,7 @@ A Linux system for the Xiaomi Redmi 4X (santoni) and Redmi Note 5A Prime (ugg): 
 | Wi-Fi joins a WPA network and reaches the internet | works |
 | graphics | works, with faults in the kernel log (a write to address 0), open |
 | sound: loudspeaker, microphone, Music app | works; headphones not tried |
-| camera: GNOME's camera app, front and back | shows a live picture; photos, video and focusing not tried |
+| camera: Plasma Mobile's camera app, front and back | shows a live picture from both, 13 and 5 megapixels; saved photos, video and focusing not tried |
 | Bluetooth | switches on and finds devices; connecting not tried |
 | `apt` | works |
 | battery level | shown |

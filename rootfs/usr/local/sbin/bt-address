@@ -14,7 +14,9 @@ s.bind((NONE, 3)); s.settimeout(3)                                  # 3: the con
 def ask(op, index=NONE, data=b""):
     s.send(struct.pack("<HHH", op, index, len(data)) + data)
     while True:
-        r = s.recv(1024); event, _, _, o = struct.unpack("<HHHH", r[:8])
+        r = s.recv(1024)
+        if len(r) < 9: continue                                     # news without content, such as "a radio has appeared"
+        event, _, _, o = struct.unpack("<HHHH", r[:8])
         if event in (1, 2) and o == op: return r[8], r[9:]          # done / refused: status, answer
 for _ in range(20):
     status, l = ask(UNCONFIGURED)

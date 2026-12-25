@@ -10,7 +10,7 @@ Tried on one phone, the Xiaomi Redmi 4X (santoni). The Redmi Note 5A Prime (ugg)
 | Wi-Fi | address from the serial number, calibration from `persist` |
 | graphics | firmware in the zip; faults in the kernel log remain |
 | loudspeaker, microphone, Music app | WirePlumber, sound profiles for both phones, GStreamer's plugins |
-| cameras | `gnome-snapshot` on libcamera and PipeWire |
+| cameras, in full size (13 and 5 megapixels) | `plasma-camera` on libcamera; black level in `/usr/share/libcamera/ipa/simple` |
 | Bluetooth: on, finds devices | `bt-address` |
 | battery level, turning sensor, status bar | nothing |
 | `apt` update, install, remove, reinstall | our versions of packaged files are kept by `dpkg-divert` |
@@ -30,7 +30,11 @@ Tried on one phone, the Xiaomi Redmi 4X (santoni). The Redmi Note 5A Prime (ugg)
 | graphics faults in the kernel log | cause not known |
 | apps draw at twice the size and are scaled down | Lomiri 0.6.2 announces a scale of 1.75 as 2 to apps; costs speed. Its newer source changes this |
 | light, proximity and compass sensors | the drivers are there, `iio-sensor-proxy` does not offer them |
-| headphones, video recording, focusing, vibration, GPS, suspend | not tried in this system |
+| focusing | the back camera's focus motor has no driver entry in the kernel yet, and libcamera no focusing for this chip |
+| camera colours | pale: a colour matrix turns bright spots pink with libcamera 0.7 |
+| YouTube | video is decoded by the processor; the browser does not use the video chip |
+| striped blocks in web pages | graphics, cause not known |
+| headphones, video recording, vibration, GPS, suspend | not tried in this system |
 | calls, messages, mobile data | off on purpose: the modem's storage service would write the partitions with the phone's identity |
 | everyone's first password is `1234` | the welcome steps should set one |
 | large copies over the cable (adb) | break off now and then |
