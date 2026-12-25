@@ -5,7 +5,7 @@ A Linux system for phones, first of all the Xiaomi Redmi 4X (santoni): based on 
 
 | State (santoni, one phone) | |
 |---|---|
-| starts in 16 s to Lomiri's first screens; touch works, keys and sensors are found | seen 2026-12-25 |
+| starts in 16 s to Lomiri's home screen, app list and System Settings; touch works, keys and sensors are found | seen 2026-12-25 |
 | Wi-Fi joins a WPA network and reaches the internet; on-screen keyboard | works |
 | graphics | works, with faults in the kernel log (a write to address 0), open |
 | sound, camera, Bluetooth, GPS, battery, suspend | not tried in this system |
