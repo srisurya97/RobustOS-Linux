@@ -1,0 +1,38 @@
+# What was done
+
+Tried on one phone, the Xiaomi Redmi 4X (santoni). The Redmi Note 5A Prime (ugg) is in the zip and not tried yet.
+
+## Works
+| Part | What was needed |
+|---|---|
+| start from RobustBoot's menu | `boot.img` with a start program of our own; the partition's name from the command line |
+| Lomiri with touch, on-screen keyboard, all 12 apps opened and looked at | phone description, Qt 6 Wayland part, keyboard modules |
+| Wi-Fi | address from the serial number, calibration from `persist` |
+| graphics | firmware in the zip; faults in the kernel log remain |
+| loudspeaker, microphone, Music app | WirePlumber, sound profiles for both phones, GStreamer's plugins |
+| cameras | `gnome-snapshot` on libcamera and PipeWire |
+| Bluetooth: on, finds devices | `bt-address` |
+| battery level, turning sensor, status bar | nothing |
+| `apt` update, install, remove, reinstall | our versions of packaged files are kept by `dpkg-divert` |
+| power button, screen off and on, lock screen | `screen-keys` |
+| browser | a fault in Mesa corrected |
+| memory | compressed swap; Lomiri is the last to be ended |
+| start: 40 s from the menu to the home screen, before 55 s | housekeeping jobs moved to 20 minutes after the start |
+
+## Install zip
+- one file with system, kernel and the makers' firmware for santoni and ugg; nothing is copied from the phone's Android
+- `os-release` in the zip: RobustBoot shows which system it is
+- the installer writes, reads back, compares; the phone's own boot partition is not touched
+
+## Open
+| Part | State |
+|---|---|
+| graphics faults in the kernel log | cause not known |
+| apps draw at twice the size and are scaled down | Lomiri 0.6.2 announces a scale of 1.75 as 2 to apps; costs speed. Its newer source changes this |
+| light, proximity and compass sensors | the drivers are there, `iio-sensor-proxy` does not offer them |
+| headphones, video recording, focusing, vibration, GPS, suspend | not tried in this system |
+| calls, messages, mobile data | off on purpose: the modem's storage service would write the partitions with the phone's identity |
+| everyone's first password is `1234` | the welcome steps should set one |
+| large copies over the cable (adb) | break off now and then |
+| the fault in Mesa | not reported to its authors yet |
+| ugg | needs a tester; its cameras are not in the kernel |

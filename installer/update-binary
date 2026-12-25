@@ -1,0 +1,30 @@
+#!/system/bin/sh
+# The installer of the zip, run by the recovery: update-binary <api> <fd for messages> <zip>
+# Writes the system to the partition by-name/robustos and the kernel to by-name/boot. RobustBoot points both names at
+# the partition you chose and at a file for its menu: the phone's own boot partition is not touched there.
+OUT=/proc/self/fd/$2; ZIP=$3; BB=$(command -v busybox || echo /rb/bin/busybox)
+say() { printf 'ui_print %s\nui_print\n' "$*" > $OUT; }
+stop() { say "Stopped: $*"; exit 1; }
+MIB=@MIB@; SHA=@SHA@
+SYS=/dev/block/by-name/robustos; BOOT=/dev/block/by-name/boot
+say "RobustOS-Linux @VERSION@"
+d=$(getprop ro.product.device); case $d in santoni|ugg) ;; *) stop "this file is for the Redmi 4X (santoni) and the Redmi Note 5A Prime (ugg), this phone is ${d:-unknown}" ;; esac
+[ -e "$SYS" ] || stop "no partition for it. Install it with RobustBoot 0.6.3 or newer, as a new system"
+n=$($BB blockdev --getsize64 "$SYS") && [ "$((n / 1048576))" -ge "$MIB" ] || stop "the partition is smaller than $MIB MiB"
+say "Writing the system ($MIB MiB)"
+$BB unzip -p "$ZIP" rootfs.img | {
+    i=0
+    while [ $i -lt $MIB ]; do
+        $BB dd of="$SYS" bs=1048576 count=64 seek=$i iflag=fullblock conv=notrunc 2>/dev/null || exit 1
+        i=$((i + 64)); [ $i -le $MIB ] || i=$MIB
+        echo "set_progress 0.$(printf %03d $((i * 800 / MIB)))" > $OUT
+    done
+} || stop "writing failed"
+sync; $BB blockdev --flushbufs "$SYS" 2>/dev/null
+say "Reading it back"
+[ "$($BB dd if="$SYS" bs=1048576 count=$MIB 2>/dev/null | sha256sum | cut -d' ' -f1)" = $SHA ] || stop "it reads back differently: a damaged download or storage"
+echo "set_progress 0.980" > $OUT
+$BB unzip -p "$ZIP" boot.img > "$BOOT" || stop "the kernel was not written"
+echo "set_progress 1.0" > $OUT
+say "Done. User: phone, password: 1234"
+exit 0

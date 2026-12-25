@@ -1,0 +1,55 @@
+#!/usr/bin/python3
+"""screen-keys: tells repowerd (the power service) of the power button and of touches, and switches the screen for it.
+On Ubuntu Touch lomiri-system-compositor does this; Ubuntu does not have it, and without it the power button does nothing
+(https://salsa.debian.org/ubports-team/lomiri/-/issues/57). Same D-Bus names and rules as there."""
+import fcntl, glob, os, signal, struct, time
+from gi.repository import Gio, GLib
+BASE, PATH = "com.lomiri.SystemCompositor.", "/com/lomiri/SystemCompositor/"
+EVIOCGRAB, EV_KEY, KEY_POWER, VOLUME = 0x40044590, 1, 116, (114, 115)
+XML = f"""<node><interface name='{BASE}Display'><method name='TurnOn'><arg type='s' direction='in'/></method>
+<method name='TurnOff'><arg type='s' direction='in'/></method><property name='ActiveOutputs' type='(ii)' access='read'/></interface></node>"""
+bus = Gio.bus_get_sync(Gio.BusType.SYSTEM); touch = []; off = False; last = [0, 0]
+
+def tell(name, signal_name, value=None): bus.emit_signal(None, PATH + name, BASE + name, signal_name, value)
+def activity(kind):                                       # 0: may wake the screen, 1: only keeps it on; at most twice a second
+    if time.monotonic() - last[kind] >= .5: last[kind] = time.monotonic(); tell("UserActivity", "Activity", GLib.Variant("(i)", (kind,)))
+def screen(on):
+    global off
+    if on != off: return
+    off = not on
+    for b in glob.glob("/sys/class/backlight/*/bl_power"): open(b, "w").write("0" if on else "4")
+    for f in touch:                                       # a dark screen takes no touches, in a pocket for example
+        try: fcntl.ioctl(f, EVIOCGRAB, int(off))
+        except OSError as e: print("touch:", e, flush=True)
+def event(f, _):
+    try: data = os.read(f, 24 * 64)
+    except BlockingIOError: return True
+    except OSError: return False
+    if f in touch:
+        if not off: activity(1)
+        return True
+    for _, _, kind, code, value in struct.iter_unpack("<qqHHi", data):
+        if kind != EV_KEY: continue
+        if code == KEY_POWER:
+            if value < 2: tell("PowerButton", "Press" if value else "Release")
+        elif code not in VOLUME: activity(0 if value == 1 else 1)
+    return True
+def call(_c, _s, _p, _i, method, args, reply):
+    if args[0] in ("all", "internal"): screen(method == "TurnOn")
+    reply.return_value(None)
+def bits(e, name): return int("".join(x.zfill(16) for x in open(f"{e}/device/{name}").read().split()), 16)
+
+for e in glob.glob("/sys/class/input/event*"):
+    direct = bits(e, "properties") >> 1 & 1               # INPUT_PROP_DIRECT: a touchscreen
+    if not direct and not bits(e, "capabilities/key"): continue
+    f = os.open("/dev/input/" + os.path.basename(e), os.O_RDONLY | os.O_NONBLOCK)
+    if direct: touch.append(f)
+    GLib.unix_fd_add_full(GLib.PRIORITY_HIGH, f, GLib.IOCondition.IN, event)
+bus.register_object(PATH + "Display", Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0], call, lambda *_: GLib.Variant("(ii)", (1, 0)), None)
+loop = GLib.MainLoop()
+for n in ("Display", "PowerButton", "UserActivity"):
+    r = bus.call_sync("org.freedesktop.DBus", "/", "org.freedesktop.DBus", "RequestName", GLib.Variant("(su)", (BASE + n, 4)), None, 0, -1, None)
+    if r[0] != 1: raise SystemExit(BASE + n + ": somebody else has this name")
+GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGTERM, loop.quit)
+
+print(f"{len(touch)} touchscreen(s)", flush=True); loop.run(); screen(True)

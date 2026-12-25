@@ -1,0 +1,10 @@
+[Unit]
+Description=Power button and screen, for repowerd
+Before=repowerd.service
+[Service]
+Type=dbus
+BusName=com.lomiri.SystemCompositor.Display
+ExecStart=/usr/local/sbin/screen-keys
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

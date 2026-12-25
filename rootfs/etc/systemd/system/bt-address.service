@@ -1,0 +1,10 @@
+[Unit]
+Description=The Bluetooth radio's own address
+After=bluetooth.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/bt-address
+
+[Install]
+WantedBy=multi-user.target

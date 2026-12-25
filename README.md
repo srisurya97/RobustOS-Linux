@@ -1,29 +1,44 @@
 # RobustOS-Linux
 
-A Linux system for phones, first of all the Xiaomi Redmi 4X (santoni): based on Ubuntu 26.04, with the Lomiri interface from the Lomiri team's archive
+A Linux system for the Xiaomi Redmi 4X (santoni) and Redmi Note 5A Prime (ugg): based on Ubuntu 26.04, with the Lomiri interface from the Lomiri team's archive
 (`ppa:lomiri/builds`), and the kernel of [RobustBoot-linux](https://github.com/srisurya97/RobustBoot-linux). First steps: not for daily use.
 
 | State (santoni, one phone) | |
 |---|---|
-| starts in 16 s to Lomiri's home screen, app list and System Settings; touch works, keys and sensors are found | seen 2026-12-25 |
-| Wi-Fi joins a WPA network and reaches the internet; on-screen keyboard | works |
+| starts to Lomiri's home screen; touch, keys, on-screen keyboard, Terminal, System Settings | works |
+| Wi-Fi joins a WPA network and reaches the internet | works |
 | graphics | works, with faults in the kernel log (a write to address 0), open |
-| sound: loudspeaker and microphone | work; headphones not tried |
-| camera, Bluetooth, GPS, battery, suspend | not tried in this system |
+| sound: loudspeaker, microphone, Music app | works; headphones not tried |
+| camera: GNOME's camera app, front and back | shows a live picture; photos, video and focusing not tried |
+| Bluetooth | switches on and finds devices; connecting not tried |
+| `apt` | works |
+| battery level | shown |
+| GPS, suspend | not tried in this system |
 | calls, mobile data | off: the modem's storage service would write the partitions with the phone's identity |
 
-## Build and install
-    ./build.sh <kernel folder> <RobustBoot image> <out>      # Docker on an arm64 computer
-    tools/install.sh <adb serial> <out>                      # phone in RobustBoot, with a partition named "robustos"
+The Redmi Note 5A Prime (ugg) is in the same zip and has **not been tried yet**; its cameras are not in the kernel.
 
-The user is `phone`, the password `1234`: change it. adb over the cable gives a root shell to whoever holds the phone (development).
-Firmware is not part of this repository or of the image: it is read from the phone's own partitions, the graphics chip's is copied
-from its Android at installation.
+## Install
+With [RobustBoot](https://github.com/srisurya97/RobustBoot) 0.6.3 or newer: Install, choose `RobustOS-Linux-<version>.zip`, choose where it goes. It gets a
+partition and a line in the boot menu of its own; the Android on the phone stays.
+
+The user is `phone`, the password `1234`: change it (`passwd` in the Terminal). adb over the cable gives a root shell to whoever holds the phone
+(development).
+
+## Build
+    tools/firmware.sh <adb serial> <firmware folder>                               # once, from a phone with its Android
+    ./build.sh <kernel folder> <RobustBoot image> <firmware folder> <out folder>   # Docker on an arm64 computer
+
+The makers' firmware (sound, sensors, Wi-Fi, video, graphics) belongs to Qualcomm and Xiaomi: it is in the zip, not in this repository, and
+not under the license below. What the factory measured for one phone (Wi-Fi and sensor calibration) is read from that phone at every start, and only read.
+
+`fixes.sh` holds our versions of packaged files, each with its reason; apt does not replace them.
+How it is put together, and what did not work at first: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md). What was done so far: [docs/WORKLOG.md](docs/WORKLOG.md).
 
 `tools/screenshot.py` (on the phone, as root) takes a picture of the screen.
 
 ## License
-What is written here is under the [GNU General Public License, version 2](LICENSE). The packages in the image keep their own licenses;
+What is written here is under the [GNU General Public License, version 2](LICENSE). The packages in the image keep their own licenses, the firmware its makers' terms;
 the image is put together from Ubuntu's and the Lomiri team's archives. RobustOS-Linux is not made or endorsed by Canonical, UBports or Xiaomi.
 
 ## Credits

@@ -19,7 +19,9 @@ fi
 R=$W/root; rm -rf $R; cp -a $T $R
 sed -i "s|$W/lomiri.gpg|/etc/apt/keyrings/lomiri.gpg|" $R/etc/apt/sources.list $R/etc/apt/sources.list.d/* 2>/dev/null || true
 cp -r --no-preserve=ownership /src/rootfs/. $R/; chmod 755 $R/usr/local/sbin/*
+sh /src/fixes.sh $R || exit 1
 V=$(cat /kernel/version.txt); mkdir -p $R/usr/lib/modules; tar -xf /kernel/mods.tar -C $R/usr lib/modules/$V --no-same-owner
+mkdir -p $R/usr/lib/firmware; (cd /firmware; cut -d" " -f3 SHA256SUMS | tar -cf - -T -) | tar -xf - -C $R/usr/lib/firmware --no-same-owner; chmod -R u=rwX,go=rX $R/usr/lib/firmware
 python3 /src/bootimg.py take /programs.img rb/bin/adbd $R/usr/local/sbin/adbd-usb; chmod 755 $R/usr/local/sbin/adbd-usb
 echo robustos > $R/etc/hostname; echo "127.0.0.1 localhost robustos" > $R/etc/hosts
 echo "PARTLABEL=robustos / ext4 defaults,noatime 0 1" > $R/etc/fstab
@@ -27,13 +29,19 @@ chroot $R /bin/bash -e <<'C'
 echo "en_US.UTF-8 UTF-8" > /etc/locale.gen; locale-gen >/dev/null; echo LANG=en_US.UTF-8 > /etc/default/locale
 g=""; for x in sudo video render audio input netdev plugdev dialout bluetooth; do getent group $x >/dev/null && g=$g,$x; done
 useradd -m -s /bin/bash -c Phone -G "${g#,}" phone; echo phone:1234 | chpasswd
-systemctl enable adb-usb.service watchdogs.service NetworkManager.service lightdm.service >/dev/null 2>&1
+systemctl enable adb-usb.service bt-address.service screen-keys.service watchdogs.service NetworkManager.service lightdm.service >/dev/null 2>&1
 systemctl mask motd-news.timer e2scrub_all.timer ua-timer.timer systemd-networkd-wait-online.service NetworkManager-wait-online.service >/dev/null 2>&1
+glib-compile-schemas /usr/share/glib-2.0/schemas
 rm -f /etc/machine-id /var/lib/dbus/machine-id; touch /etc/machine-id; apt-get clean; rm -rf /var/lib/apt/lists/*
 ls /usr/share/wayland-sessions /usr/share/xsessions /usr/share/lightdm/sessions 2>/dev/null || true
 C
 dpkg-query --admindir=$R/var/lib/dpkg -W > /out/packages.txt
+v=$(cat /src/VERSION); u=$(sed -n 's/^VERSION_ID="\{0,1\}\([^"]*\).*/\1/p' $R/usr/lib/os-release)
+rm -f $R/etc/os-release; sed -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"RobustOS-Linux $v\"/" -e 's/^NAME=.*/NAME="RobustOS-Linux"/' \
+    -e 's#^HOME_URL=.*#HOME_URL="https://github.com/srisurya97/RobustOS-Linux"#' -e '/^SUPPORT_URL=/d; /^BUG_REPORT_URL=/d; /^PRIVACY_POLICY_URL=/d; /^LOGO=/d' \
+    $R/usr/lib/os-release > $R/etc/os-release; echo "built on Ubuntu $u"
 u=$(du -sm $R | cut -f1); rm -f /out/rootfs.img; truncate -s $((u * 115 / 100 + 200))M /out/rootfs.img
 mke2fs -q -t ext4 -L robustos -O ^orphan_file,^metadata_csum_seed -d $R /out/rootfs.img; echo "rootfs: $u MiB, $(wc -l < /out/packages.txt) packages"
 python3 /src/bootimg.py make /kernel/Image.gz-dtb /src/initramfs/init $R/usr/bin/busybox /out/boot.img
 cp /kernel/version.txt /out/kernel.txt
+python3 /src/zip.py /out/rootfs.img /out/boot.img /src/installer/update-binary $R/etc/os-release "$v" /out/RobustOS-Linux-$v.zip

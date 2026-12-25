@@ -1,0 +1,26 @@
+#!/usr/bin/python3
+"""bt-address: gives the Bluetooth radio the phone's own address (written at the factory, read from persist by the initramfs);
+without one Linux leaves the radio unused. No such file: an address made from the serial number, the same at every start."""
+import hashlib, re, socket, struct, sys, time
+INDEX_LIST, UNCONFIGURED, SET_ADDRESS, NONE = 0x0003, 0x0036, 0x0039, 0xFFFF   # the kernel's management interface (mgmt-api)
+try: d = open("/run/phone/bt_nv.bin", "rb").read()
+except OSError: d = b""
+if d[:3] == b"\1\1\6" and len(d) >= 9: address = d[3:9]            # last byte first, as the radio wants it
+else:
+    serial = re.search(r"androidboot\.serialno=(\S+)", open("/proc/cmdline").read())
+    address = hashlib.sha256(b"bt" + (serial[1] if serial else "").encode()).digest()[:5] + b"\2"
+s = socket.socket(socket.AF_BLUETOOTH, socket.SOCK_RAW, socket.BTPROTO_HCI)
+s.bind((NONE, 3)); s.settimeout(3)                                  # 3: the control channel
+def ask(op, index=NONE, data=b""):
+    s.send(struct.pack("<HHH", op, index, len(data)) + data)
+    while True:
+        r = s.recv(1024); event, _, _, o = struct.unpack("<HHHH", r[:8])
+        if event in (1, 2) and o == op: return r[8], r[9:]          # done / refused: status, answer
+for _ in range(20):
+    status, l = ask(UNCONFIGURED)
+    if not status and l[:2] != b"\0\0":
+        status, _ = ask(SET_ADDRESS, struct.unpack("<H", l[2:4])[0], address)
+        sys.exit(f"refused: {status}" if status else 0)
+    if ask(INDEX_LIST)[1][:2] != b"\0\0": sys.exit(0)               # it has one already
+    time.sleep(1)
+sys.exit("no Bluetooth radio")
