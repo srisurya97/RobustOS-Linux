@@ -1,0 +1,10 @@
+[Unit]
+Description=adb over USB
+DefaultDependencies=no
+After=systemd-remount-fs.service systemd-tmpfiles-setup-dev.service
+[Service]
+ExecStart=/usr/local/sbin/adb-usb
+Restart=always
+RestartSec=2
+[Install]
+WantedBy=sysinit.target

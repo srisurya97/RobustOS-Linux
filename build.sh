@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# build.sh <kernel folder> <programs.img> <out folder>
+#   kernel folder: what RobustBoot-linux's tools/testing/santoni/build.sh made (<O>/santoni): Image.gz-dtb,
+#                  version.txt, and its mods/ as mods.tar (a Mac's disk loses files whose names differ only in case)
+#   programs.img:  a RobustBoot image; its static adbd is taken for the developer's cable
+# Makes <out>/rootfs.img (ext4) and <out>/boot.img. Runs in Docker, natively on an arm64 computer.
+set -euo pipefail
+cd "$(dirname "$0")"; K=$(cd "$1" && pwd); P=$(cd "$(dirname "$2")" && pwd)/$(basename "$2"); mkdir -p "$3"; OUT=$(cd "$3" && pwd)
+docker image inspect msm8937-lomiri:1 >/dev/null 2>&1 || docker build -t msm8937-lomiri:1 .   # (Dockerfile changed: docker rmi it first)
+docker volume create msm8937-lomiri >/dev/null
+docker run --rm --privileged -v "$PWD":/src:ro -v "$K":/kernel:ro -v "$P":/programs.img:ro -v msm8937-lomiri:/w -v "$OUT":/out msm8937-lomiri:1 /src/inside.sh

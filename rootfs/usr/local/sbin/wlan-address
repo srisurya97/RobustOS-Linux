@@ -1,0 +1,4 @@
+#!/bin/sh
+# wlan-address <interface>: the same address RobustBoot gives it, so a router knows the phone in both
+a=$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^androidboot.serialno=//p' | sha256sum | sed -E 's/^(..)(..)(..)(..)(..).*/02:\1:\2:\3:\4:\5/')
+exec /usr/sbin/ip link set "$1" address "$a"

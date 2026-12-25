@@ -1,0 +1,10 @@
+[Unit]
+Description=Feed the hardware watchdogs
+DefaultDependencies=no
+After=systemd-remount-fs.service
+[Service]
+ExecStart=/usr/local/sbin/watchdogs
+Restart=always
+OOMScoreAdjust=-1000
+[Install]
+WantedBy=sysinit.target

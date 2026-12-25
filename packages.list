@@ -1,0 +1,11 @@
+# the system
+systemd-sysv udev dbus sudo locales tzdata ca-certificates kmod iproute2 iputils-ping less nano e2fsprogs busybox-static
+# network, sound, sensors, phone
+network-manager wpasupplicant wireless-regdb bluez pulseaudio pulseaudio-module-bluetooth alsa-utils alsa-ucm-conf iio-sensor-proxy modemmanager
+upower rtkit polkitd accountsservice
+# graphics
+libgl1-mesa-dri libegl1 libgles2 mir-platform-graphics-gbm-kms fonts-ubuntu
+# Lomiri
+lightdm lomiri lomiri-desktop-session lomiri-greeter lomiri-keyboard qt6-wayland lomiri-keyboard-english lomiri-keyboard-emoji lomiri-sounds ciborium lomiri-polkit-agent lomiri-system-settings lomiri-app-launch-tools repowerd xwayland
+lomiri-terminal-app lomiri-filemanager-app lomiri-calculator-app lomiri-clock-app lomiri-camera-app lomiri-gallery-app lomiri-music-app morph-browser
+lomiri-dialer-app lomiri-messaging-app lomiri-addressbook-app

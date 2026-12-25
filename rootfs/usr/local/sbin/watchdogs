@@ -1,0 +1,9 @@
+#!/bin/bash
+# Two watchdogs restart a phone that hangs: the processor's (30 s) and the power chip's (60 s). This feeds both.
+fds=()
+for id in qcom_wdt PM8916; do
+    for i in $(seq 30); do
+        for d in /sys/class/watchdog/*; do grep -qi "$id" $d/identity 2>/dev/null && { exec {f}>/dev/${d##*/} && fds+=($f); break 2; }; done; sleep 1
+    done
+done
+while :; do for f in "${fds[@]}"; do echo 1 >&$f; done; sleep 5; done

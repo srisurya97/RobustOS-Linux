@@ -1,0 +1,2 @@
+# The Wi-Fi driver finds no address of its own on some phones: one made from the serial number, the same at every start
+ACTION=="add", SUBSYSTEM=="net", KERNEL=="wlan*", ATTR{address}=="00:00:00:00:00:00", RUN+="/usr/local/sbin/wlan-address %k"

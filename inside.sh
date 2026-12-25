@@ -1,0 +1,39 @@
+#!/bin/bash
+# In the container: the root file system, then the boot image
+set -euo pipefail
+S=resolute; W=/w; T=$W/base
+PPA=https://ppa.launchpadcontent.net/lomiri/builds/ubuntu; KEY=6BF970E6964F453291FDB4FEA903F8BB602BF71C   # ppa:lomiri/builds
+pk=$(sed 's/#.*//' /src/packages.list | tr -s ' \n' ',' | sed 's/^,//; s/,$//')
+want=$(echo "$S $PPA $pk" | sha256sum | cut -c1-16)
+if [ "$(cat $W/base.id 2>/dev/null)" != "$want" ]; then
+    rm -rf /tmp/gpg $T.new; mkdir -m 700 /tmp/gpg
+    curl -fsS "https://keyserver.ubuntu.com/pks/lookup?op=get&options=mr&search=0x$KEY" | gpg --homedir /tmp/gpg --import -q
+    gpg --homedir /tmp/gpg --export $KEY > $W/lomiri.gpg; [ -s $W/lomiri.gpg ] || { echo "no key"; exit 1; }
+    M=http://ports.ubuntu.com
+    mmdebstrap --mode=root --format=directory --variant=important --include="$pk" --aptopt='APT::Install-Recommends "false"' \
+        --customize-hook="mkdir -p \$1/etc/apt/keyrings; cp $W/lomiri.gpg \$1/etc/apt/keyrings/lomiri.gpg" \
+        $S $T.new "deb $M $S main universe" "deb $M $S-updates main universe" "deb $M $S-security main universe" \
+        "deb [signed-by=$W/lomiri.gpg] $PPA $S main"
+    rm -rf $T; mv $T.new $T; echo "$want" > $W/base.id
+fi
+R=$W/root; rm -rf $R; cp -a $T $R
+sed -i "s|$W/lomiri.gpg|/etc/apt/keyrings/lomiri.gpg|" $R/etc/apt/sources.list $R/etc/apt/sources.list.d/* 2>/dev/null || true
+cp -r --no-preserve=ownership /src/rootfs/. $R/; chmod 755 $R/usr/local/sbin/*
+V=$(cat /kernel/version.txt); mkdir -p $R/usr/lib/modules; tar -xf /kernel/mods.tar -C $R/usr lib/modules/$V --no-same-owner
+python3 /src/bootimg.py take /programs.img rb/bin/adbd $R/usr/local/sbin/adbd-usb; chmod 755 $R/usr/local/sbin/adbd-usb
+echo santoni > $R/etc/hostname; echo "127.0.0.1 localhost santoni" > $R/etc/hosts
+echo "PARTLABEL=lomiri / ext4 defaults,noatime 0 1" > $R/etc/fstab
+chroot $R /bin/bash -e <<'C'
+echo "en_US.UTF-8 UTF-8" > /etc/locale.gen; locale-gen >/dev/null; echo LANG=en_US.UTF-8 > /etc/default/locale
+g=""; for x in sudo video render audio input netdev plugdev dialout bluetooth; do getent group $x >/dev/null && g=$g,$x; done
+useradd -m -s /bin/bash -c Phone -G "${g#,}" phone; echo phone:1234 | chpasswd
+systemctl enable adb-usb.service watchdogs.service NetworkManager.service lightdm.service >/dev/null 2>&1
+systemctl mask systemd-networkd-wait-online.service NetworkManager-wait-online.service >/dev/null 2>&1
+rm -f /etc/machine-id /var/lib/dbus/machine-id; touch /etc/machine-id; apt-get clean; rm -rf /var/lib/apt/lists/*
+ls /usr/share/wayland-sessions /usr/share/xsessions /usr/share/lightdm/sessions 2>/dev/null || true
+C
+dpkg-query --admindir=$R/var/lib/dpkg -W > /out/packages.txt
+u=$(du -sm $R | cut -f1); rm -f /out/rootfs.img; truncate -s $((u * 115 / 100 + 200))M /out/rootfs.img
+mke2fs -q -t ext4 -L lomiri -O ^orphan_file,^metadata_csum_seed -d $R /out/rootfs.img; echo "rootfs: $u MiB, $(wc -l < /out/packages.txt) packages"
+python3 /src/bootimg.py make /kernel/Image.gz-dtb /src/initramfs/init $R/usr/bin/busybox /out/boot.img
+cp /kernel/version.txt /out/kernel.txt
