@@ -28,7 +28,7 @@ echo "PARTLABEL=robustos / ext4 defaults,noatime 0 1" > $R/etc/fstab
 chroot $R /bin/bash -e <<'C'
 echo "en_US.UTF-8 UTF-8" > /etc/locale.gen; locale-gen >/dev/null; echo LANG=en_US.UTF-8 > /etc/default/locale
 g=""; for x in sudo video render audio input netdev plugdev dialout bluetooth; do getent group $x >/dev/null && g=$g,$x; done
-useradd -m -s /bin/bash -c Phone -G "${g#,}" phone; echo phone:1234 | chpasswd
+useradd -m -s /bin/bash -c Phone -G "${g#,}" phone; passwd -d phone >/dev/null   # no password yet: Lomiri asks for one at the first start
 systemctl enable adb-usb.service bt-address.service screen-keys.service watchdogs.service NetworkManager.service lightdm.service >/dev/null 2>&1
 systemctl mask motd-news.timer e2scrub_all.timer ua-timer.timer systemd-networkd-wait-online.service NetworkManager-wait-online.service >/dev/null 2>&1
 # not needed here, for memory: scripts for systemd-networkd (NetworkManager is used), a second system log; printing starts when something prints

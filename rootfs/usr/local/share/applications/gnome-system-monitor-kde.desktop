@@ -1,0 +1,6 @@
+[Desktop Entry]
+# not in the app list: made for a desktop computer
+Type=Application
+Name=gnome-system-monitor-kde
+Hidden=true
+NoDisplay=true

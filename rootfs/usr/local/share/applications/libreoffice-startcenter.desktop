@@ -1,0 +1,6 @@
+[Desktop Entry]
+# not in the app list: made for a desktop computer
+Type=Application
+Name=libreoffice-startcenter
+Hidden=true
+NoDisplay=true

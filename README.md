@@ -23,7 +23,7 @@ The Redmi Note 5A Prime (ugg) is in the same zip and has **not been tried yet**;
 With [RobustBoot](https://github.com/srisurya97/RobustBoot) 0.6.3 or newer: Install, choose `RobustOS-Linux-<version>.zip`, choose where it goes. It gets a
 partition and a line in the boot menu of its own; the Android on the phone stays.
 
-The user is `phone`, the password `1234`: change it (`passwd` in the Terminal). adb over the cable gives a root shell to whoever holds the phone
+The first start asks for language, Wi-Fi, time zone, name and a password or code (the user's name in the Terminal is `phone`). adb over the cable gives a root shell to whoever holds the phone
 (development).
 
 ## Build

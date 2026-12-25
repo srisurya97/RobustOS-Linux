@@ -10,3 +10,8 @@ libgl1-mesa-dri libegl1 libgles2 mir-platform-graphics-gbm-kms fonts-ubuntu
 lightdm lomiri lomiri-desktop-session lomiri-greeter lomiri-keyboard qt6-wayland maliit-inputcontext-qt5 maliit-inputcontext-gtk3 python3-xdg python3-gi lomiri-keyboard-english lomiri-keyboard-emoji lomiri-sounds ciborium lomiri-polkit-agent lomiri-system-settings lomiri-app-launch-tools repowerd xwayland
 lomiri-terminal-app lomiri-filemanager-app lomiri-calculator-app lomiri-clock-app plasma-camera breeze-icon-theme gnome-system-monitor lomiri-gallery-app lomiri-music-app morph-browser
 lomiri-dialer-app lomiri-messaging-app lomiri-addressbook-app
+lomiri-calendar-app lomiri-weather-app lomiri-docviewer-app lomiri-mediaplayer-app lomiri-dekko-app lomiri-teleports-app lomiri-tfamanager-app lomiri-cloudsync-app lomiri-camerascanner-app morph-webapp-container
+# accounts, calendars and contacts from the net
+lomiri-system-settings-online-accounts lomiri-online-accounts-plugin-google lomiri-online-accounts-plugin-nextcloud lomiri-online-accounts-plugin-nextcloud-caldav lomiri-online-accounts-plugin-nextcloud-carddav lomiri-online-accounts-plugin-owncloud lomiri-online-accounts-plugin-caldav-generic lomiri-online-accounts-plugin-carddav-generic lomiri-online-accounts-plugin-microsoft buteo-syncfw-plugins buteo-syncfw-plugin-google buteo-syncfw-plugin-caldav buteo-syncfw-plugin-carddav
+# position; indicators; settings pages
+lomiri-indicator-location lomiri-location-service-bin lomiri-location-service-qt5-plugin lomiri-location-service-qt6-plugin ayatana-indicator-a11y ayatana-indicator-notifications ayatana-indicator-printers lomiri-system-settings-cellular lomiri-system-settings-phone lomiri-indicator-transfer-download-manager lomiri-upload-manager

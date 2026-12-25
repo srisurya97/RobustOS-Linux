@@ -1,0 +1,6 @@
+[Desktop Entry]
+# not in the app list: made for a desktop computer
+Type=Application
+Name=python3.14
+Hidden=true
+NoDisplay=true

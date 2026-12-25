@@ -12,6 +12,10 @@ Tried on one phone, the Xiaomi Redmi 4X (santoni). The Redmi Note 5A Prime (ugg)
 | loudspeaker, microphone, Music app | WirePlumber, sound profiles for both phones, GStreamer's plugins |
 | cameras: a smooth preview (26 and 30 pictures a second), photos in full size | `plasma-camera` with our patch (`camera.sh`) on libcamera; angles, the event at the start of a picture and a small mode in the kernel |
 | smooth Lomiri: 59 pictures a second while swiping, 33 before | Mir does not wait for the screen; apps draw at the screen's size (`fixes.sh`, `lomiri-scale`); no 2 MB memory blocks |
+| the first start asks for a password or code | no password in the image, and `/etc/pam.d/passwd`: Lomiri's assistant skips that page when a password exists, and Ubuntu's rule refuses the first one without a word |
+| calendar, weather, documents (PDF), video player, e-mail, Telegram, two-factor codes, scanner, cloud sync, online accounts | from apt (`packages.list`); the ear trainer is left out: its package holds a file of the scanner's |
+| video files are decoded by the video chip | the video player finds `v4l2h264dec` by itself |
+| the app list shows no desktop programs | `/usr/local/share/applications` |
 | memory after the start: 670 MB, 1200 before | `/etc/tmpfiles.d/memory-blocks.conf` |
 | browser: scrolls at 59 pictures a second, pages laid out for a phone | the same three, and its settings in `/etc/skel` |
 | no hiss from the speaker | the amplifier is on only while something plays (device tree) |
@@ -38,7 +42,6 @@ Tried on one phone, the Xiaomi Redmi 4X (santoni). The Redmi Note 5A Prime (ugg)
 | YouTube | video is decoded by the processor; the browser's engine was built without support for the phone's video chip; 720p at 60 frames loses almost half of them |
 | headphones, video recording, vibration, GPS, suspend | not tried in this system |
 | calls, messages, mobile data | off on purpose: the modem's storage service would write the partitions with the phone's identity |
-| everyone's first password is `1234` | the welcome steps should set one |
 | large copies over the cable (adb) | break off now and then |
 | the fault in Mesa | not reported to its authors yet |
 | ugg | needs a tester; its cameras are not in the kernel |

@@ -404,7 +404,7 @@ The full list is in [WORKLOG.md](WORKLOG.md). The largest points:
 | light, proximity, compass | the kernel has them, the system does not use them |
 | GPS, headphones, saved photos, video recording | not tried in this system |
 | calls, mobile data | off on purpose: the modem's storage service would write the partitions that hold the phone's identity |
-| password `1234`, root over the cable | fine for development, not for a release |
+| root over the cable | fine for development, not for a release |
 | firmware in a published zip | no licence known that allows it |
 | ugg | needs a tester; whether it accepts firmware collected from a santoni is unknown |
 
