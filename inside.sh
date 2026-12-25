@@ -28,7 +28,7 @@ echo "en_US.UTF-8 UTF-8" > /etc/locale.gen; locale-gen >/dev/null; echo LANG=en_
 g=""; for x in sudo video render audio input netdev plugdev dialout bluetooth; do getent group $x >/dev/null && g=$g,$x; done
 useradd -m -s /bin/bash -c Phone -G "${g#,}" phone; echo phone:1234 | chpasswd
 systemctl enable adb-usb.service watchdogs.service NetworkManager.service lightdm.service >/dev/null 2>&1
-systemctl mask systemd-networkd-wait-online.service NetworkManager-wait-online.service >/dev/null 2>&1
+systemctl mask motd-news.timer e2scrub_all.timer ua-timer.timer systemd-networkd-wait-online.service NetworkManager-wait-online.service >/dev/null 2>&1
 rm -f /etc/machine-id /var/lib/dbus/machine-id; touch /etc/machine-id; apt-get clean; rm -rf /var/lib/apt/lists/*
 ls /usr/share/wayland-sessions /usr/share/xsessions /usr/share/lightdm/sessions 2>/dev/null || true
 C

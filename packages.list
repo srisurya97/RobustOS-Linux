@@ -1,7 +1,7 @@
 # the system
 systemd-sysv udev dbus sudo locales tzdata ca-certificates kmod iproute2 iputils-ping less nano e2fsprogs busybox-static
 # network, sound, sensors, phone
-network-manager wpasupplicant wireless-regdb bluez pulseaudio pulseaudio-module-bluetooth alsa-utils alsa-ucm-conf iio-sensor-proxy modemmanager
+network-manager wpasupplicant wireless-regdb bluez pipewire-pulse wireplumber libspa-0.2-bluetooth pulseaudio-utils alsa-utils alsa-ucm-conf iio-sensor-proxy modemmanager
 upower rtkit polkitd accountsservice
 # graphics
 libgl1-mesa-dri libegl1 libgles2 mir-platform-graphics-gbm-kms fonts-ubuntu
