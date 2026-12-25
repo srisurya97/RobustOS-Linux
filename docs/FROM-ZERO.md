@@ -332,6 +332,13 @@ They worked one after the other because of Mir, which shows Lomiri's pictures: w
 Its source says why: less delay, on a computer that is fast enough. With two screens Mir does not wait. One instruction less, and one screen is treated the same way:
 **52 pictures a second at normal clock**. The price is a delay of up to one picture, 17 ms, between the finger and the screen.
 
+The rest came from memory. A small helper that needs 0.1 MB had 8 MB: Ubuntu's C library asks for memory in blocks of 2 MB for every program. Without them
+(`/etc/tmpfiles.d/memory-blocks.conf`) **670 MB are in use after the start instead of 1200**, and swiping reaches 59 pictures a second, the screen's limit.
+
+The browser gained from all of this: a test page scrolls at 59 pictures a second, 41 before. Two settings of its own matter as well: pages are laid out for a
+screen 360 wide, like on other phones (`zoomFactor=2`), and "desktop site" stays off. With it on, YouTube sends its version for computers: the browser needed
+1021 MB instead of 484, and a video had not started after 38 seconds; the phone version had played 31 seconds by then without losing a picture.
+
 ## 11 Testing without writing to the phone
 ```sh
 adb -s <serial> reboot bootloader

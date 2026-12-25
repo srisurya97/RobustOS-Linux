@@ -11,7 +11,9 @@ Tried on one phone, the Xiaomi Redmi 4X (santoni). The Redmi Note 5A Prime (ugg)
 | graphics | firmware in the zip; two faults corrected, one in the kernel, one in Mesa |
 | loudspeaker, microphone, Music app | WirePlumber, sound profiles for both phones, GStreamer's plugins |
 | cameras: a smooth preview (26 and 30 pictures a second), photos in full size | `plasma-camera` with our patch (`camera.sh`) on libcamera; angles, the event at the start of a picture and a small mode in the kernel |
-| smooth Lomiri: 52 pictures a second while swiping, 33 before | Mir does not wait for the screen; apps draw at the screen's size (`fixes.sh`, `lomiri-scale`) |
+| smooth Lomiri: 59 pictures a second while swiping, 33 before | Mir does not wait for the screen; apps draw at the screen's size (`fixes.sh`, `lomiri-scale`); no 2 MB memory blocks |
+| memory after the start: 670 MB, 1200 before | `/etc/tmpfiles.d/memory-blocks.conf` |
+| browser: scrolls at 59 pictures a second, pages laid out for a phone | the same three, and its settings in `/etc/skel` |
 | no hiss from the speaker | the amplifier is on only while something plays (device tree) |
 | Bluetooth: on, finds devices | `bt-address` |
 | battery level, turning sensor, status bar | nothing |
@@ -33,7 +35,6 @@ Tried on one phone, the Xiaomi Redmi 4X (santoni). The Redmi Note 5A Prime (ugg)
 | light, proximity and compass sensors | the drivers are there, `iio-sensor-proxy` does not offer them |
 | focusing | the back camera's focus motor has no driver entry in the kernel yet, and libcamera no focusing for this chip |
 | camera colours | dark pictures are lightened now; a colour matrix still turns bright spots pink with libcamera 0.7, and single pixels are coloured wrongly |
-| browser on heavy pages | YouTube's own program keeps one processor core busy; pictures are decoded by the processor |
 | YouTube | video is decoded by the processor; the browser's engine was built without support for the phone's video chip; 720p at 60 frames loses almost half of them |
 | headphones, video recording, vibration, GPS, suspend | not tried in this system |
 | calls, messages, mobile data | off on purpose: the modem's storage service would write the partitions with the phone's identity |
