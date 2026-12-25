@@ -11,6 +11,7 @@ say "RobustOS-Linux @VERSION@"
 d=$(getprop ro.product.device); case $d in santoni|ugg) ;; *) stop "this file is for the Redmi 4X (santoni) and the Redmi Note 5A Prime (ugg), this phone is ${d:-unknown}" ;; esac
 [ -e "$SYS" ] || stop "no partition for it. Install it with RobustBoot 0.6.3 or newer, as a new system"
 n=$($BB blockdev --getsize64 "$SYS") && [ "$((n / 1048576))" -ge "$MIB" ] || stop "the partition is smaller than $MIB MiB"
+$BB unzip -l "$ZIP" rootfs.img >/dev/null 2>&1 || stop "cannot open $ZIP"
 say "Writing the system ($MIB MiB)"
 $BB unzip -p "$ZIP" rootfs.img | {
     i=0
@@ -26,5 +27,5 @@ say "Reading it back"
 echo "set_progress 0.980" > $OUT
 $BB unzip -p "$ZIP" boot.img > "$BOOT" || stop "the kernel was not written"
 echo "set_progress 1.0" > $OUT
-say "Done. User: phone, password: 1234"
+say "Done. The first start asks for a password or code"
 exit 0

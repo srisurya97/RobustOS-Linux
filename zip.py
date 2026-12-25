@@ -14,7 +14,10 @@ def info(n, m=0o644):
     i = zipfile.ZipInfo(n, D); i.external_attr = m << 16; i.compress_type = zipfile.ZIP_DEFLATED; return i
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
     z.writestr(info("META-INF/com/google/android/update-binary", 0o755), s)
-    z.writestr(info("META-INF/com/google/android/updater-script"), "# see update-binary\n")
+    z.writestr(info("META-INF/com/google/android/updater-script"), """# update-binary is a shell script and does the work. These lines say what it writes where: recoveries read them.
+package_extract_file("rootfs.img", "/dev/block/by-name/robustos");
+package_extract_file("boot.img", "/dev/block/by-name/boot");
+""")
     z.writestr(info("os-release"), open(osr).read())   # which system this is: RobustBoot shows it
     z.writestr(info("boot.img"), open(boot, "rb").read())
     i = info("rootfs.img"); i.file_size = size
