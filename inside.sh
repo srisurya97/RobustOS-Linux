@@ -31,6 +31,9 @@ g=""; for x in sudo video render audio input netdev plugdev dialout bluetooth; d
 useradd -m -s /bin/bash -c Phone -G "${g#,}" phone; echo phone:1234 | chpasswd
 systemctl enable adb-usb.service bt-address.service screen-keys.service watchdogs.service NetworkManager.service lightdm.service >/dev/null 2>&1
 systemctl mask motd-news.timer e2scrub_all.timer ua-timer.timer systemd-networkd-wait-online.service NetworkManager-wait-online.service >/dev/null 2>&1
+# not needed here, for memory: scripts for systemd-networkd (NetworkManager is used), a second system log; printing starts when something prints
+systemctl mask networkd-dispatcher.service rsyslog.service syslog.socket >/dev/null 2>&1
+systemctl disable cups.service >/dev/null 2>&1; systemctl enable cups.socket cups.path >/dev/null 2>&1
 glib-compile-schemas /usr/share/glib-2.0/schemas
 rm -f /etc/machine-id /var/lib/dbus/machine-id; touch /etc/machine-id; apt-get clean; rm -rf /var/lib/apt/lists/*
 ls /usr/share/wayland-sessions /usr/share/xsessions /usr/share/lightdm/sessions 2>/dev/null || true
