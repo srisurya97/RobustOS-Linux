@@ -29,8 +29,9 @@ Tried on one phone, the Xiaomi Redmi 4X (santoni). The Redmi Note 5A Prime (ugg)
 |---|---|
 | apps draw at twice the size and are scaled down | Lomiri 0.6.2 announces a scale of 1.75 as 2 to apps; costs speed. Its newer source changes this |
 | light, proximity and compass sensors | the drivers are there, `iio-sensor-proxy` does not offer them |
+| both cameras' pictures are upside down in the camera app | cause open |
 | focusing | the back camera's focus motor has no driver entry in the kernel yet, and libcamera no focusing for this chip |
-| camera colours | pale: a colour matrix turns bright spots pink with libcamera 0.7 |
+| camera colours | dark and pale: a colour matrix turns bright spots pink with libcamera 0.7 |
 | YouTube | video is decoded by the processor; the browser's engine was built without support for the phone's video chip; 720p at 60 frames loses almost half of them |
 | headphones, video recording, vibration, GPS, suspend | not tried in this system |
 | calls, messages, mobile data | off on purpose: the modem's storage service would write the partitions with the phone's identity |

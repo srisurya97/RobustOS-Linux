@@ -222,7 +222,7 @@ Installing over an older RobustOS-Linux erases everything in it. Android on the 
 | power button without effect | the key reached the system; read what the power service `repowerd` waits for | on Ubuntu Touch `lomiri-system-compositor` tells it about keys; Ubuntu does not have that program | a small service with the same D-Bus names | `screen-keys` |
 | browser hangs | attached a debugger to the hanging program: always inside Mesa's `calc_nbins` | see 10.1 | two instructions in Mesa | `fixes.sh`, `patches/` |
 | sound very low | the same tone in 16 and 24 bit, heard with the microphone: 47 dB apart | see 10.2 | 16-bit samples | `60-sound-16-bit.conf` |
-| camera pictures upside down | read how the app turns the picture; both cameras were half a turn off | the angles in the device tree | 90 for the back, 270 for the front camera. **Tested over the cable, not in a release yet; that the picture is upright is not confirmed yet** | kernel: `msm8940-xiaomi-santoni.dts` |
+| camera pictures upside down | turned both angles in the device tree by half a turn: still upside down on the phone, so that was not the cause | open | to be measured: a picture together with the direction of gravity | - |
 | Bluetooth missing after some starts | the service's log: it had crashed | the kernel sends short messages in between; the program expected 8 bytes and got 6 | such messages are skipped | `bt-address` |
 | graphics faults in the kernel log | see 10.3 | our kernel sent a needless command after every job | not sent any more. **Tested over the cable, not in a release yet** | kernel: `a5xx_gpu.c` |
 | small icons with wrong blocks | see 10.4 | a value in Mesa that is right only for a bigger chip | the right values for the Adreno 505 | `fixes.sh` |
