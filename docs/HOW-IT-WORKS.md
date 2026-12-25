@@ -44,6 +44,9 @@ here it runs on an ordinary Ubuntu, as it would on a laptop.
 | one graphics fault in the kernel log for every drawing job | after each job the kernel let the chip change to another queue, with address 0 for "write nothing"; the Adreno 505's firmware writes there all the same | kernel: not sent when there is one queue |
 | small icons with wrong blocks, now and then | Mesa placed the chip's caches where the larger Adreno 530 has them | the values of newer Mesa for this chip, `fixes.sh` |
 | YouTube's icons with black blocks | the browser's engine draws small curves wrong when it draws pages on the graphics chip; on the processor they are right, and scrolling is as fast | `/etc/environment.d/60-browser.conf` |
+| Lomiri jerky at any clock speed | Mir waited until a picture was visible before the next was begun: processor and graphics chip worked one after the other | one instruction in Mir's graphics part, `fixes.sh` |
+| apps drew three times too many pixels | the screen's scale reached them twice | scale 1 (`/usr/local/lib/lomiri-scale`), the shell's own sizes set in `ShellScreen.qml` |
+| camera preview used up the memory | the app asked for the sensor's full size | our build of the app, `camera.sh` |
 | Terminal's settings cut off | the window was wider than the screen | `fixes.sh` |
 | Bluetooth not offered | the radio has no address after its start, so Linux leaves it unused | `bt-address`: the phone's own, from `persist` |
 | 15 s longer to the home screen | housekeeping jobs (trim, apt) ran while Lomiri was loading | they start 20 minutes later |
@@ -56,6 +59,7 @@ here it runs on an ordinary Ubuntu, as it would on a laptop.
 | kernel, modules, firmware, sound profiles | no package owns these files; a new kernel comes with a new zip |
 | services and settings (`rootfs/`) | the same |
 | Mesa (`mesa-libgallium`) | held at this version (`apt-mark hold`), because every version brings its own file; until Mesa has the correction |
+| Mir's graphics part (`mir-platform-graphics-gbm-kms23`) | held as well: the fix belongs to exactly this version |
 | our versions of packaged files (`fixes.sh`) | `dpkg-divert`: apt puts the package's version beside ours, as `<file>.distrib` |
 
 `dpkg-divert --list | grep local` shows the last kind on the phone. When a package's new version repairs the fault itself, the line in `fixes.sh` can go.

@@ -10,4 +10,5 @@ cd "$(dirname "$0")"; K=$(cd "$1" && pwd); P=$(cd "$(dirname "$2")" && pwd)/$(ba
 (cd "$F" && shasum -a 256 -c SHA256SUMS >/dev/null) || { echo "the firmware is not complete"; exit 1; }
 docker image inspect robustos-linux:1 >/dev/null 2>&1 || docker build -t robustos-linux:1 .   # (Dockerfile changed: docker rmi it first)
 docker volume create robustos-linux >/dev/null
-docker run --rm --privileged -v "$PWD":/src:ro -v "$K":/kernel:ro -v "$P":/programs.img:ro -v "$F":/firmware:ro -v robustos-linux:/w -v "$OUT":/out robustos-linux:1 /src/inside.sh
+[ "$OUT/camera/plasma-camera" -nt patches/plasma-camera.patch ] || ./camera.sh "$OUT/camera"
+docker run --rm --privileged -v "$PWD":/src:ro -v "$K":/kernel:ro -v "$P":/programs.img:ro -v "$F":/firmware:ro -v "$OUT/camera":/camera:ro -v robustos-linux:/w -v "$OUT":/out robustos-linux:1 /src/inside.sh

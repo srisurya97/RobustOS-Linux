@@ -1,0 +1,7 @@
+#!/bin/sh
+# Lomiri gives applications the screen's scale (1.75 here), and they draw that much larger than they are shown: three times as many pixels as
+# the screen has, scaled down again in every picture. With 1 they draw what is seen; sizes come from GRID_UNIT_PX and QT_WAYLAND_FORCE_DPI.
+# The shell's own sizes would follow this scale as well: ShellScreen.qml sets them (fixes.sh). Not needed once Lomiri has its own Mir 2 scaling.
+f=$HOME/.cache/lomiri/00.edid; mkdir -p "${f%/*}"
+if [ -s "$f" ]; then sed -i 's/"scale": [0-9.]*/"scale": 1/' "$f"
+else printf '{\n    "clone_output_index": 0,\n    "form_factor": 1,\n    "mode": {\n        "refresh_rate": 59.99,\n        "size": "720x1280"\n    },\n    "orientation": 0,\n    "scale": 1,\n    "used": true\n}\n' > "$f"; fi

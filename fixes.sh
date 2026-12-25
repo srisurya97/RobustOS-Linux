@@ -1,5 +1,5 @@
 #!/bin/sh
-# fixes.sh <root>: our versions of packaged files, each with its reason. Run once, while the image is made.
+# fixes.sh <root> <camera app>: our versions of packaged files, each with its reason. Run once, while the image is made.
 # dpkg-divert says that the file is ours: apt puts the package's version beside it, as <file>.distrib, now and at every update.
 # To go back to the package's version: rm <file>; dpkg-divert --rename --remove <file>
 set -e
@@ -37,3 +37,22 @@ for at, old, new in ((0xc2c528, 0x1b017c01, 0xd503201f), (0xc2c53c, 0x1b017c00, 
     f.seek(at); f.write(new.to_bytes(4, "little"))
 X
 if [ -n "$R" ]; then chroot "$R" apt-mark hold mesa-libgallium; else apt-mark hold mesa-libgallium; fi
+# Lomiri's own sizes: from GRID_UNIT_PX, not from the screen's scale, which is 1 (see rootfs/usr/local/lib/lomiri-scale)
+fix /usr/share/lomiri/ShellScreen.qml '    title: "Lomiri Shell"' '    title: "Lomiri Shell"
+
+    Component.onCompleted: units.gridUnit = internalGu'
+# Mir waits until a picture is on the screen before the next one is begun. Processor and graphics chip then work one after the other, 18 ms a
+# picture instead of 16.7, and every second turn of the screen is missed: 33 pictures a second while swiping. Without the wait (Mir's own way
+# with two screens): 52. DisplaySink::post(), "if (outputs.size() == 1) wait_for_page_flip();"
+m=/usr/lib/aarch64-linux-gnu/mir/server-platform/graphics-gbm-kms.so.23
+fix $m
+python3 - "$R$m" <<'X'
+import sys, struct
+f = open(sys.argv[1], "r+b"); d = f.read(); p = struct.pack("<4I", 0x39436260, 0x370000e0, 0xd2800654, 0xf9006a7f)
+assert d.count(p) == 1, "Mir has changed: look at this fix again"
+f.seek(d.index(p) + 4); f.write(struct.pack("<I", 0xd503201f))    # tbnz w0,#0,<wait> -> nop
+X
+if [ -n "$R" ]; then chroot "$R" apt-mark hold mir-platform-graphics-gbm-kms23; else apt-mark hold mir-platform-graphics-gbm-kms23; fi
+# The camera app, built with our patch: camera.sh says what it changes
+fix /usr/bin/plasma-camera
+cat "$2" > "$R/usr/bin/plasma-camera"

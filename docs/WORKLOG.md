@@ -10,7 +10,9 @@ Tried on one phone, the Xiaomi Redmi 4X (santoni). The Redmi Note 5A Prime (ugg)
 | Wi-Fi | address from the serial number, calibration from `persist` |
 | graphics | firmware in the zip; two faults corrected, one in the kernel, one in Mesa |
 | loudspeaker, microphone, Music app | WirePlumber, sound profiles for both phones, GStreamer's plugins |
-| cameras, in full size (13 and 5 megapixels) | `plasma-camera` on libcamera; black level in `/usr/share/libcamera/ipa/simple` |
+| cameras: a smooth preview (26 and 30 pictures a second), photos in full size | `plasma-camera` with our patch (`camera.sh`) on libcamera; angles, the event at the start of a picture and a small mode in the kernel |
+| smooth Lomiri: 52 pictures a second while swiping, 33 before | Mir does not wait for the screen; apps draw at the screen's size (`fixes.sh`, `lomiri-scale`) |
+| no hiss from the speaker | the amplifier is on only while something plays (device tree) |
 | Bluetooth: on, finds devices | `bt-address` |
 | battery level, turning sensor, status bar | nothing |
 | `apt` update, install, remove, reinstall | our versions of packaged files are kept by `dpkg-divert` |
@@ -29,9 +31,9 @@ Tried on one phone, the Xiaomi Redmi 4X (santoni). The Redmi Note 5A Prime (ugg)
 |---|---|
 | apps draw at twice the size and are scaled down | Lomiri 0.6.2 announces a scale of 1.75 as 2 to apps; costs speed. Its newer source changes this |
 | light, proximity and compass sensors | the drivers are there, `iio-sensor-proxy` does not offer them |
-| both cameras' pictures are upside down in the camera app | cause open |
 | focusing | the back camera's focus motor has no driver entry in the kernel yet, and libcamera no focusing for this chip |
-| camera colours | dark and pale: a colour matrix turns bright spots pink with libcamera 0.7 |
+| camera colours | dark pictures are lightened now; a colour matrix still turns bright spots pink with libcamera 0.7, and single pixels are coloured wrongly |
+| browser on heavy pages | YouTube's own program keeps one processor core busy; pictures are decoded by the processor |
 | YouTube | video is decoded by the processor; the browser's engine was built without support for the phone's video chip; 720p at 60 frames loses almost half of them |
 | headphones, video recording, vibration, GPS, suspend | not tried in this system |
 | calls, messages, mobile data | off on purpose: the modem's storage service would write the partitions with the phone's identity |

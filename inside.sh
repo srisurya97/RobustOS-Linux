@@ -18,8 +18,8 @@ if [ "$(cat $W/base.id 2>/dev/null)" != "$want" ]; then
 fi
 R=$W/root; rm -rf $R; cp -a $T $R
 sed -i "s|$W/lomiri.gpg|/etc/apt/keyrings/lomiri.gpg|" $R/etc/apt/sources.list $R/etc/apt/sources.list.d/* 2>/dev/null || true
-cp -r --no-preserve=ownership /src/rootfs/. $R/; chmod 755 $R/usr/local/sbin/*
-sh /src/fixes.sh $R || exit 1
+cp -r --no-preserve=ownership /src/rootfs/. $R/; chmod 755 $R/usr/local/sbin/* $R/usr/local/lib/lomiri-scale
+sh /src/fixes.sh $R /camera/plasma-camera || exit 1
 V=$(cat /kernel/version.txt); mkdir -p $R/usr/lib/modules; tar -xf /kernel/mods.tar -C $R/usr lib/modules/$V --no-same-owner
 mkdir -p $R/usr/lib/firmware; (cd /firmware; cut -d" " -f3 SHA256SUMS | tar -cf - -T -) | tar -xf - -C $R/usr/lib/firmware --no-same-owner; chmod -R u=rwX,go=rX $R/usr/lib/firmware
 python3 /src/bootimg.py take /programs.img rb/bin/adbd $R/usr/local/sbin/adbd-usb; chmod 755 $R/usr/local/sbin/adbd-usb

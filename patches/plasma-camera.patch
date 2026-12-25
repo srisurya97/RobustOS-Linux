@@ -1,0 +1,334 @@
+diff --git a/src/contents/ui/camera/Viewfinder.qml b/src/contents/ui/camera/Viewfinder.qml
+index 405c20e..1d233cf 100644
+--- a/src/contents/ui/camera/Viewfinder.qml
++++ b/src/contents/ui/camera/Viewfinder.qml
+@@ -6,6 +6,7 @@
+ 
+ import QtQuick
+ import QtQuick.Controls as QQC2
++import QtQuick.Effects
+ import QtQuick.Layouts
+ import QtMultimedia
+ 
+@@ -34,5 +35,10 @@ Rectangle {
+         visible: root.camera.available
+         width: parent.width
+         height: parent.height
++
++        layer.enabled: true
++        layer.effect: MultiEffect {
++            saturation: 0.3
++        }
+     }
+ }
+\ No newline at end of file
+diff --git a/src/plasmacamera/worker.cpp b/src/plasmacamera/worker.cpp
+index 65a6b37..c0dee77 100644
+--- a/src/plasmacamera/worker.cpp
++++ b/src/plasmacamera/worker.cpp
+@@ -3,6 +3,9 @@
+ 
+ #include "worker.h"
+ 
++#include <algorithm>
++#include <cmath>
++
+ static const QMap<libcamera::PixelFormat, QImage::Format> NATIVE_FORMATS{
+     {libcamera::formats::ABGR8888, QImage::Format_RGBX8888},
+     {libcamera::formats::XBGR8888, QImage::Format_RGBX8888},
+@@ -86,8 +89,79 @@ void Worker::unsetCamera()
+ 
+ void Worker::capture()
+ {
++    if (m_state != State::Running || m_mode != CaptureMode::ViewFinder) {
++        return;
++    }
++
+     m_stillCaptureFrames.clear();
+     setMode(CaptureMode::StillImage);
++
++    // Exposure and white balance need some frames after a start
++    m_framesToSkip = 5;
++    restartStream(true);
++}
++
++libcamera::Size Worker::previewSize() const
++{
++    const auto config = m_camera->generateConfiguration({libcamera::StreamRole::Raw});
++    if (!config || config->empty()) {
++        return {};
++    }
++
++    const libcamera::StreamFormats &formats = config->at(0).formats();
++    libcamera::Size full;
++    std::vector<libcamera::Size> sizes;
++    for (const libcamera::PixelFormat &format : formats.pixelformats()) {
++        for (const libcamera::Size &size : formats.sizes(format)) {
++            sizes.push_back(size);
++            full = std::max(full, size);
++        }
++    }
++
++    libcamera::Size best;
++    for (const libcamera::Size &size : sizes) {
++        // The same shape as the full picture: the others are cut out of it
++        const double shape = double(size.width) * full.height / (double(size.height) * full.width);
++        if (size.width >= 960 && std::abs(shape - 1) < 0.02 && (best.isNull() || size < best)) {
++            best = size;
++        }
++    }
++
++    // The software ISP needs a border; without it the next larger mode would be taken
++    return best.isNull() ? best : libcamera::Size((best.width - 16) & ~15u, best.height & ~7u);
++}
++
++void Worker::restartStream(const bool fullSize)
++{
++    if (!stopStream()) {
++        return;
++    }
++    m_fullSize = fullSize;
++    startViewFinder();
++}
++
++void Worker::updateGamma()
++{
++    if (m_image.isNull() || m_image.depth() != 32 || !m_camera->controls().count(&libcamera::controls::Gamma)) {
++        return;
++    }
++
++    qint64 sum = 0;
++    int count = 0;
++    for (int y = 0; y < m_image.height(); y += 24) {
++        const uchar *line = m_image.constScanLine(y);
++        for (int x = 0; x < m_image.width(); x += 24) {
++            sum += line[4 * x] + 2 * line[4 * x + 1] + line[4 * x + 2];
++            count += 4;
++        }
++    }
++
++    constexpr float normal = 2.2f, highest = 3.0f, wantedMean = 105.0f;
++    const float mean = std::clamp(float(sum) / count, 2.0f, 250.0f) / 255.0f;
++    const float now = m_gamma > 0 ? m_gamma : normal;
++    // mean = light^(1/gamma): the gamma that would make this mean the wanted one
++    const float wanted = std::clamp(now * std::log(mean) / std::log(wantedMean / 255.0f), normal, highest);
++    m_gamma = now + (wanted - now) * 0.1f;
+ }
+ 
+ void Worker::setSettings(const Settings& settings)
+@@ -167,6 +241,9 @@ void Worker::requestNextFrame()
+ 
+     // Load our settings onto the camera request's controls
+     m_settings.set(request->controls());
++    if (m_gamma > 0) {
++        request->controls().set(libcamera::controls::Gamma, m_gamma);
++    }
+ 
+     // Queue request in camera for frame
+     m_camera->queueRequest(request);
+@@ -193,44 +270,49 @@ void Worker::requestComplete(libcamera::Request *request)
+ void Worker::processRequestDataAndEmit()
+ {
+     // Populates m_image
+-    processRequestData();
++    if (!processRequestData()) {
++        return;
++    }
+ 
+     // Implement photo capture
+     if (m_mode == CaptureMode::StillImage) {
+         const QMutexLocker lock(&m_stillCaptureFramesMutex);
+ 
+-        if (m_stillCaptureFrames.length() >= 5) {
++        if (m_framesToSkip > 0) {
++            m_framesToSkip--;
+             return;
+         }
+ 
+-        // Add image to frames used for shot
++        // Only the first frame is used for the photo, and at full size each takes 50 MB
+         m_stillCaptureFrames.enqueue(m_image.copy());
+-
+-        // Once we reach 5 frames, emit the photo
+-        if (m_stillCaptureFrames.length() == 5) {
+-            setMode(CaptureMode::ViewFinder);
+-            Q_EMIT stillCaptureFrames(m_stillCaptureFrames);
+-        }
++        m_image = QImage();
++        setMode(CaptureMode::ViewFinder);
++        restartStream(false);
++        Q_EMIT stillCaptureFrames(m_stillCaptureFrames);
++        m_stillCaptureFrames.clear();
++        return;
+     }
+ 
+-    // Emit view finder frame, m_image is moved for performance
+-    Q_EMIT viewFinderFrame(std::move(m_image));
++    updateGamma();
++
++    // A copy: m_image is the camera's buffer, which gets its next picture (or is unmapped) while this one is shown
++    Q_EMIT viewFinderFrame(m_image.copy());
+ }
+ 
+-void Worker::processRequestData()
++bool Worker::processRequestData()
+ {
+     libcamera::Request *request;
+     {
+         // Obtain a finished request from the queue
+         const QMutexLocker lock(&m_doneMutex);
+         if (m_doneQueue.isEmpty()) {
+-            return;
++            return false;
+         }
+         request = m_doneQueue.dequeue();
+     }
+ 
+     if (!request->buffers().count(m_stream)) {
+-        return;
++        return false;
+     }
+ 
+     libcamera::FrameBuffer *buffer = request->buffers().at(m_stream);
+@@ -249,6 +331,8 @@ void Worker::processRequestData()
+         const QMutexLocker lock(&m_freeMutex);
+         m_freeQueue.enqueue(request);
+     }
++
++    return true;
+ }
+ 
+ void Worker::startViewFinder()
+@@ -268,6 +352,10 @@ void Worker::startViewFinder()
+      */
+     m_config = m_camera->generateConfiguration({libcamera::StreamRole::Viewfinder});
+ 
++    if (const libcamera::Size size = m_fullSize ? libcamera::Size() : previewSize(); !size.isNull() && m_config && !m_config->empty()) {
++        m_config->at(0).size = size;
++    }
++
+     configure();
+ 
+     // Connect signal for when a frame request is complete
+@@ -292,6 +380,25 @@ void Worker::startViewFinder()
+ }
+ 
+ void Worker::stopViewFinder()
++{
++    if (!stopStream()) {
++        return;
++    }
++    m_fullSize = false;
++    m_gamma = 0;
++
++    if (m_camera) {
++        int ret = m_camera->release();
++        if (ret < 0) {
++            setError(ret);
++            return;
++        }
++    }
++
++    m_camera.reset();
++}
++
++bool Worker::stopStream()
+ {
+     qDebug() << "stop view finder";
+     m_framePollTimer->stop();
+@@ -301,7 +408,7 @@ void Worker::stopViewFinder()
+         int ret = m_camera->stop();
+         if (ret < 0) {
+             setError(ret);
+-            return;
++            return false;
+         }
+ 
+         // Cleanup signals
+@@ -316,6 +423,7 @@ void Worker::stopViewFinder()
+     if (m_allocator) {
+         m_allocator->free(m_stream);
+         delete m_allocator;
++        m_allocator = nullptr;
+     }
+ 
+     m_mappedBuffers.clear();
+@@ -335,15 +443,7 @@ void Worker::stopViewFinder()
+         m_doneQueue.clear();
+     }
+ 
+-    if (m_camera) {
+-        int ret = m_camera->release();
+-        if (ret < 0) {
+-            setError(ret);
+-            return;
+-        }
+-    }
+-
+-    m_camera.reset();
++    return true;
+ }
+ 
+ void Worker::setState(const State state)
+diff --git a/src/plasmacamera/worker.h b/src/plasmacamera/worker.h
+index f2e92c7..df043c1 100644
+--- a/src/plasmacamera/worker.h
++++ b/src/plasmacamera/worker.h
+@@ -101,6 +101,15 @@ private:
+     void startViewFinder();
+     void stopViewFinder();
+ 
++    // Everything of stopViewFinder() but giving the camera back
++    bool stopStream();
++    // Restart the stream for a photo (the sensor's full size) or for the preview (a small size)
++    void restartStream(bool fullSize);
++    // The sensor's smallest mode that shows the whole picture, or an empty size
++    libcamera::Size previewSize() const;
++    // Lighten a dark picture by its gamma, once the sensor's exposure is at its end
++    void updateGamma();
++
+     void setState(State state);
+     void setMode(CaptureMode mode);
+ 
+@@ -120,7 +129,7 @@ private:
+     int createRequests();
+ 
+     void requestComplete(libcamera::Request *request);
+-    void processRequestData(); // convert buffers to QImage stored at m_image
++    bool processRequestData(); // convert buffers to QImage stored at m_image
+ 
+     bool m_error = false;
+     QString m_errorString;
+@@ -135,6 +144,10 @@ private:
+     std::shared_ptr<libcamera::Camera> m_camera;
+     std::unique_ptr<libcamera::CameraConfiguration> m_config;
+ 
++    bool m_fullSize = false;
++    int m_framesToSkip = 0;
++    float m_gamma = 0;
++
+     QSize m_size;
+     QImage m_image;
+     Converter m_converter;
+diff --git a/src/plasmacameramanager.cpp b/src/plasmacameramanager.cpp
+index 7aac316..e652579 100644
+--- a/src/plasmacameramanager.cpp
++++ b/src/plasmacameramanager.cpp
+@@ -563,7 +563,16 @@ void PlasmaCameraManager::processCaptureImage(const QQueue<QImage> &frames)
+ 
+     // TODO: set format and quality
+     qDebug() << "saving image to " << fileName;
+-    const bool res = image.save(&file, "JPEG", 50);
++    // Slightly stronger colours, as in the preview: there is no colour matrix for these sensors
++    image = image.convertToFormat(QImage::Format_RGB32);
++    for (int y = 0; y < image.height(); y++) {
++        QRgb *line = reinterpret_cast<QRgb *>(image.scanLine(y));
++        for (int x = 0; x < image.width(); x++) {
++            const int r = qRed(line[x]), g = qGreen(line[x]), b = qBlue(line[x]), l = (77 * r + 150 * g + 29 * b) >> 8;
++            line[x] = qRgb(qBound(0, l + (r - l) * 13 / 10, 255), qBound(0, l + (g - l) * 13 / 10, 255), qBound(0, l + (b - l) * 13 / 10, 255));
++        }
++    }
++    const bool res = image.save(&file, "JPEG", 90);
+     if (!res) {
+         setError(
+             0,

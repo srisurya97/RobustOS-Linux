@@ -38,7 +38,7 @@ missing here. The camera and the power button are examples.
 | base system | Ubuntu 26.04 ("resolute") for arm64, `ports.ubuntu.com` | the list of packages, settings |
 | Lomiri, its apps, the browser (morph-browser) | the Lomiri team's archive [`ppa:lomiri/builds`](https://launchpad.net/~lomiri/+archive/ubuntu/builds) | two settings pages of the Terminal |
 | graphics library | [Mesa](https://gitlab.freedesktop.org/mesa/mesa) 26.2.4, Ubuntu's package; driver "freedreno" for the Adreno 505 | two faults corrected in the library |
-| cameras | [libcamera](https://libcamera.org) 0.7 (Ubuntu) and [Plasma Camera](https://invent.kde.org/plasma-mobile/plasma-camera) 2.1.1 (Ubuntu) | black level of both sensors, a start entry |
+| cameras | [libcamera](https://libcamera.org) 0.7 (Ubuntu) and [Plasma Camera](https://invent.kde.org/plasma-mobile/plasma-camera) 2.1.1 (Ubuntu) | black level of both sensors, a start entry, the app built with our patch |
 | sound | PipeWire and WirePlumber (Ubuntu) | sound profiles for both phones, 16-bit samples |
 | firmware: small programs for the chip's own processors | the phone itself, collected once by `tools/firmware.sh` | nothing |
 | calibration: measured at the factory, different in every phone | the `persist` partition of the phone it runs on, at every start | nothing, and it is only read |
@@ -222,7 +222,12 @@ Installing over an older RobustOS-Linux erases everything in it. Android on the 
 | power button without effect | the key reached the system; read what the power service `repowerd` waits for | on Ubuntu Touch `lomiri-system-compositor` tells it about keys; Ubuntu does not have that program | a small service with the same D-Bus names | `screen-keys` |
 | browser hangs | attached a debugger to the hanging program: always inside Mesa's `calc_nbins` | see 10.1 | two instructions in Mesa | `fixes.sh`, `patches/` |
 | sound very low | the same tone in 16 and 24 bit, heard with the microphone: 47 dB apart | see 10.2 | 16-bit samples | `60-sound-16-bit.conf` |
-| camera pictures upside down | turned both angles in the device tree by half a turn: still upside down on the phone, so that was not the cause | open | to be measured: a picture together with the direction of gravity | - |
+| camera pictures upside down | photographed with both cameras while the acceleration sensor said "upright" | both angles in the device tree were half a turn off | the right angles | kernel, `msm8940-xiaomi-santoni.dts` |
+| camera app ends when the camera is switched | debugger: a failed assertion in libcamera's `processStats` | the kernel never told when a picture begins, so libcamera had no exposure noted for some of the first ones | the driver sends that event | kernel, `camss-vfe-gen1.c` |
+| camera laggy, the whole phone slow with it | the kernel's swap thread at 83 % | the preview ran at the sensor's full size, 50 MB a picture | a small preview, full size only for a photo | `patches/plasma-camera.patch`, `camera.sh`; kernel, `s5k2xx.c` |
+| the speaker hisses all the time | the list of what is switched on (`dapm` in debugfs): the amplifier was on with nothing playing | the device tree named a switch inside the sound chip, `HPHR`, instead of its output `HPH_R` | the right names, ugg too | kernel, both `.dts` files |
+| Lomiri jerky, also with every clock at its highest | see 10.8 | it waited instead of working | one instruction in Mir | `fixes.sh` |
+| apps draw three times too many pixels | Lomiri's log: a window 1238 high, its picture 2167 | the screen's scale was given to the apps a second time | scale 1; the shell's own sizes set apart | `lomiri-scale`, `fixes.sh` |
 | Bluetooth missing after some starts | the service's log: it had crashed | the kernel sends short messages in between; the program expected 8 bytes and got 6 | such messages are skipped | `bt-address` |
 | graphics faults in the kernel log | see 10.3 | our kernel sent a needless command after every job | not sent any more. **Tested over the cable, not in a release yet** | kernel: `a5xx_gpu.c` |
 | small icons with wrong blocks | see 10.4 | a value in Mesa that is right only for a bigger chip | the right values for the Adreno 505 | `fixes.sh` |
@@ -309,6 +314,23 @@ up. The engine's code for small curves counts exactly that, on the processor; th
 | processor | right | 40.8 |
 
 So the way around costs nothing you could see. Putting the finished pieces of a page together still happens on the graphics chip.
+
+### 10.8 Smoothness: when a faster chip does not help
+Swiping through Lomiri showed 33 pictures a second instead of 60. The usual suspects were tried first, with the same swipes made by a script each time:
+
+| Tried | Result |
+|---|---|
+| no blur | nothing beyond the usual variation |
+| apps kept on the fast processor cores | nothing |
+| graphics chip and processor always at full clock | 39 pictures a second: still not smooth |
+
+The last line was the clue: if full speed does not help, speed is not what is missing. So the time of a picture was measured part by part: the processor
+needed about 9 ms, the graphics chip about 9 ms, and there are 16.7 ms for a picture. Each alone is fast enough. **One after the other they need 18 ms**, and a
+picture that is late by one millisecond waits for the screen's next turn.
+
+They worked one after the other because of Mir, which shows Lomiri's pictures: with one screen it waits until a picture is visible before the next may be begun.
+Its source says why: less delay, on a computer that is fast enough. With two screens Mir does not wait. One instruction less, and one screen is treated the same way:
+**52 pictures a second at normal clock**. The price is a delay of up to one picture, 17 ms, between the finger and the screen.
 
 ## 11 Testing without writing to the phone
 ```sh
