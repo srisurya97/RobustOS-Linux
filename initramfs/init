@@ -3,11 +3,11 @@
 # The phone's partitions are only read: modem (firmware) stays mounted read-only, persist (calibration) is read and closed.
 export PATH=/bin; bb=/bin/busybox; $bb --install -s /bin 2>/dev/null
 mount -t proc proc /proc; mount -t sysfs sysfs /sys; mount -t devtmpfs dev /dev; mount -t tmpfs -o mode=755 run /run
-say() { echo "lomiri: $*" > /dev/kmsg; }
+say() { echo "robustos: $*" > /dev/kmsg; }
 part() { for u in /sys/class/block/*/uevent; do grep -qx "PARTNAME=$1" $u && { echo /dev/$(sed -n 's/^DEVNAME=//p' $u); return; }; done; }
-i=0; while [ -z "$(part lomiri)" ] && [ $i -lt 100 ]; do sleep 0.1; i=$((i + 1)); done
-d=$(part lomiri)
-[ -n "$d" ] && mount -t ext4 -o rw,noatime $d /root || { say "no partition named lomiri: restarting in 20 s"; sleep 20; reboot -f; }
+i=0; while [ -z "$(part robustos)" ] && [ $i -lt 100 ]; do sleep 0.1; i=$((i + 1)); done
+d=$(part robustos)
+[ -n "$d" ] && mount -t ext4 -o rw,noatime $d /root || { say "no partition named robustos: restarting in 20 s"; sleep 20; reboot -f; }
 F=/run/phone/firmware; mkdir -p /run/phone/modem $F/wlan/prima $F/qcom/sensors /run/phone/persist
 if mount -t vfat -o ro $(part modem) /run/phone/modem; then
     for f in /run/phone/modem/image/*; do ln -s $f $F/$(basename $f | tr 'A-Z' 'a-z'); done

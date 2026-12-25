@@ -21,8 +21,8 @@ sed -i "s|$W/lomiri.gpg|/etc/apt/keyrings/lomiri.gpg|" $R/etc/apt/sources.list $
 cp -r --no-preserve=ownership /src/rootfs/. $R/; chmod 755 $R/usr/local/sbin/*
 V=$(cat /kernel/version.txt); mkdir -p $R/usr/lib/modules; tar -xf /kernel/mods.tar -C $R/usr lib/modules/$V --no-same-owner
 python3 /src/bootimg.py take /programs.img rb/bin/adbd $R/usr/local/sbin/adbd-usb; chmod 755 $R/usr/local/sbin/adbd-usb
-echo santoni > $R/etc/hostname; echo "127.0.0.1 localhost santoni" > $R/etc/hosts
-echo "PARTLABEL=lomiri / ext4 defaults,noatime 0 1" > $R/etc/fstab
+echo robustos > $R/etc/hostname; echo "127.0.0.1 localhost robustos" > $R/etc/hosts
+echo "PARTLABEL=robustos / ext4 defaults,noatime 0 1" > $R/etc/fstab
 chroot $R /bin/bash -e <<'C'
 echo "en_US.UTF-8 UTF-8" > /etc/locale.gen; locale-gen >/dev/null; echo LANG=en_US.UTF-8 > /etc/default/locale
 g=""; for x in sudo video render audio input netdev plugdev dialout bluetooth; do getent group $x >/dev/null && g=$g,$x; done
@@ -34,6 +34,6 @@ ls /usr/share/wayland-sessions /usr/share/xsessions /usr/share/lightdm/sessions 
 C
 dpkg-query --admindir=$R/var/lib/dpkg -W > /out/packages.txt
 u=$(du -sm $R | cut -f1); rm -f /out/rootfs.img; truncate -s $((u * 115 / 100 + 200))M /out/rootfs.img
-mke2fs -q -t ext4 -L lomiri -O ^orphan_file,^metadata_csum_seed -d $R /out/rootfs.img; echo "rootfs: $u MiB, $(wc -l < /out/packages.txt) packages"
+mke2fs -q -t ext4 -L robustos -O ^orphan_file,^metadata_csum_seed -d $R /out/rootfs.img; echo "rootfs: $u MiB, $(wc -l < /out/packages.txt) packages"
 python3 /src/bootimg.py make /kernel/Image.gz-dtb /src/initramfs/init $R/usr/bin/busybox /out/boot.img
 cp /kernel/version.txt /out/kernel.txt
