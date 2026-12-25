@@ -41,6 +41,9 @@ here it runs on an ordinary Ubuntu, as it would on a laptop.
 | Lomiri ended while a camera ran | a 3840x2160 preview used up the memory, there was no swap, and the kernel ended the largest program | compressed swap in memory (zram), and apps are ended before Lomiri |
 | power button without effect | on Ubuntu Touch `lomiri-system-compositor` tells the power service of the button and switches the screen; Ubuntu does not have it ([Lomiri issue 57](https://salsa.debian.org/ubports-team/lomiri/-/issues/57)) | `screen-keys`, a small service that does the same |
 | browser hangs on most pages | a fault in Mesa: for smoothed edges it counts a depth buffer's samples twice; the Adreno 505's 136 KiB never fit that, and the search for a layout has no end | `patches/mesa-freedreno-msaa-depth.patch`, made in the library by `fixes.sh` |
+| one graphics fault in the kernel log for every drawing job | after each job the kernel let the chip change to another queue, with address 0 for "write nothing"; the Adreno 505's firmware writes there all the same | kernel: not sent when there is one queue |
+| small icons with wrong blocks, now and then | Mesa placed the chip's caches where the larger Adreno 530 has them | the values of newer Mesa for this chip, `fixes.sh` |
+| YouTube's icons with black blocks | the browser's engine draws small curves wrong when it draws pages on the graphics chip; on the processor they are right, and scrolling is as fast | `/etc/environment.d/60-browser.conf` |
 | Terminal's settings cut off | the window was wider than the screen | `fixes.sh` |
 | Bluetooth not offered | the radio has no address after its start, so Linux leaves it unused | `bt-address`: the phone's own, from `persist` |
 | 15 s longer to the home screen | housekeeping jobs (trim, apt) ran while Lomiri was loading | they start 20 minutes later |

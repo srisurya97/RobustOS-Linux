@@ -7,10 +7,11 @@ A Linux system for the Xiaomi Redmi 4X (santoni) and Redmi Note 5A Prime (ugg): 
 |---|---|
 | starts to Lomiri's home screen; touch, keys, on-screen keyboard, Terminal, System Settings | works |
 | Wi-Fi joins a WPA network and reaches the internet | works |
-| graphics | works, with faults in the kernel log (a write to address 0), open |
+| graphics | works |
 | sound: loudspeaker, microphone, Music app | works; headphones not tried |
 | camera: Plasma Mobile's camera app, front and back | shows a live picture from both, 13 and 5 megapixels; saved photos, video and focusing not tried |
 | Bluetooth | switches on and finds devices; connecting not tried |
+| browser | works; YouTube smooth up to 480p, the processor decodes |
 | `apt` | works |
 | battery level | shown |
 | GPS, suspend | not tried in this system |
@@ -26,13 +27,14 @@ The user is `phone`, the password `1234`: change it (`passwd` in the Terminal). 
 (development).
 
 ## Build
-    tools/firmware.sh <adb serial> <firmware folder>                               # once, from a phone with its Android
+    tools/firmware.sh <adb serial> <firmware folder>                               # once, from a phone in RobustBoot or with this system
     ./build.sh <kernel folder> <RobustBoot image> <firmware folder> <out folder>   # Docker on an arm64 computer
 
 The makers' firmware (sound, sensors, Wi-Fi, video, graphics) belongs to Qualcomm and Xiaomi: it is in the zip, not in this repository, and
 not under the license below. What the factory measured for one phone (Wi-Fi and sensor calibration) is read from that phone at every start, and only read.
 
 `fixes.sh` holds our versions of packaged files, each with its reason; apt does not replace them.
+The whole way, from the sources to the home screen, to understand and repeat: [docs/FROM-ZERO.md](docs/FROM-ZERO.md).
 How it is put together, and what did not work at first: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md). What was done so far: [docs/WORKLOG.md](docs/WORKLOG.md).
 
 `tools/screenshot.py` (on the phone, as root) takes a picture of the screen.

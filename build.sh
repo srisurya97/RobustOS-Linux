@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # build.sh <kernel folder> <programs.img> <firmware folder> <out folder>
 #   kernel folder: what RobustBoot-linux's tools/testing/santoni/build.sh made (<O>/santoni): Image.gz-dtb,
-#                  version.txt, and its mods/ as mods.tar (a Mac's disk loses files whose names differ only in case)
+#                  version.txt, and its mods/ as mods.tar, made with "tar cf mods.tar -C mods lib" (a Mac's disk loses files whose names differ only in case)
 #   programs.img:  a RobustBoot image; its static adbd is taken for the developer's cable
 #   firmware folder: what tools/firmware.sh collected (not part of this repository)
 # Makes <out>/RobustOS-Linux-<version>.zip, and the two images in it: rootfs.img (ext4), boot.img. Runs in Docker, natively on an arm64 computer.

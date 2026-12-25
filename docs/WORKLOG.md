@@ -8,14 +8,14 @@ Tried on one phone, the Xiaomi Redmi 4X (santoni). The Redmi Note 5A Prime (ugg)
 | start from RobustBoot's menu | `boot.img` with a start program of our own; the partition's name from the command line |
 | Lomiri with touch, on-screen keyboard, all 12 apps opened and looked at | phone description, Qt 6 Wayland part, keyboard modules |
 | Wi-Fi | address from the serial number, calibration from `persist` |
-| graphics | firmware in the zip; faults in the kernel log remain |
+| graphics | firmware in the zip; two faults corrected, one in the kernel, one in Mesa |
 | loudspeaker, microphone, Music app | WirePlumber, sound profiles for both phones, GStreamer's plugins |
 | cameras, in full size (13 and 5 megapixels) | `plasma-camera` on libcamera; black level in `/usr/share/libcamera/ipa/simple` |
 | Bluetooth: on, finds devices | `bt-address` |
 | battery level, turning sensor, status bar | nothing |
 | `apt` update, install, remove, reinstall | our versions of packaged files are kept by `dpkg-divert` |
 | power button, screen off and on, lock screen | `screen-keys` |
-| browser | a fault in Mesa corrected |
+| browser | a hang and wrong icons corrected; scrolls with 41 frames a second; YouTube loses no frames at 360p and 480p |
 | memory | compressed swap; Lomiri is the last to be ended |
 | start: 40 s from the menu to the home screen, before 55 s | housekeeping jobs moved to 20 minutes after the start |
 
@@ -27,13 +27,11 @@ Tried on one phone, the Xiaomi Redmi 4X (santoni). The Redmi Note 5A Prime (ugg)
 ## Open
 | Part | State |
 |---|---|
-| graphics faults in the kernel log | cause not known |
 | apps draw at twice the size and are scaled down | Lomiri 0.6.2 announces a scale of 1.75 as 2 to apps; costs speed. Its newer source changes this |
 | light, proximity and compass sensors | the drivers are there, `iio-sensor-proxy` does not offer them |
 | focusing | the back camera's focus motor has no driver entry in the kernel yet, and libcamera no focusing for this chip |
 | camera colours | pale: a colour matrix turns bright spots pink with libcamera 0.7 |
-| YouTube | video is decoded by the processor; the browser does not use the video chip |
-| striped blocks in web pages | graphics, cause not known |
+| YouTube | video is decoded by the processor; the browser's engine was built without support for the phone's video chip; 720p at 60 frames loses almost half of them |
 | headphones, video recording, vibration, GPS, suspend | not tried in this system |
 | calls, messages, mobile data | off on purpose: the modem's storage service would write the partitions with the phone's identity |
 | everyone's first password is `1234` | the welcome steps should set one |
