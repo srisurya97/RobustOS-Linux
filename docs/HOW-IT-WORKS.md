@@ -35,6 +35,7 @@ here it runs on an ordinary Ubuntu, as it would on a laptop.
 | no keyboard in text fields | Lomiri's programs are Qt 5 and lacked the piece that calls the keyboard | `maliit-inputcontext-qt5`, `-gtk3` |
 | Wi-Fi without an address | the driver finds none on this phone | `wlan-address`: one made from the serial number, the same at every start |
 | no sound | no session manager for PipeWire, and nothing that describes the phone's speaker path | `wireplumber`; sound profiles in `/usr/share/alsa/ucm2` (the speaker is on another output in each phone) |
+| sound very low | the sound chip's driver offers 24-bit samples and plays them 8 bits too low, 47 dB (measured with the phone's microphone) | 16-bit samples: `/etc/wireplumber/wireplumber.conf.d/60-sound-16-bit.conf` |
 | Music app silent | the part of Qt 5 that plays media was not installed | `libqt5multimedia5-plugins` and GStreamer's plugins |
 | Lomiri's Camera app: "cannot access camera", then a sideways and squeezed picture | it is made for phones with Android's camera service, which tells it how a sensor is mounted | GNOME's camera app instead (`gnome-snapshot`), made for libcamera and PipeWire: nothing to repair |
 | Lomiri ended while a camera ran | a 3840x2160 preview used up the memory, there was no swap, and the kernel ended the largest program | compressed swap in memory (zram), and apps are ended before Lomiri |
