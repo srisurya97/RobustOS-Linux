@@ -39,6 +39,8 @@ missing here. The camera and the power button are examples.
 | Lomiri, its apps, the browser (morph-browser) | the Lomiri team's archive [`ppa:lomiri/builds`](https://launchpad.net/~lomiri/+archive/ubuntu/builds) | two settings pages of the Terminal |
 | graphics library | [Mesa](https://gitlab.freedesktop.org/mesa/mesa) 26.2.4, Ubuntu's package; driver "freedreno" for the Adreno 505 | two faults corrected in the library |
 | cameras | [libcamera](https://libcamera.org) 0.7 (Ubuntu) and [Plasma Camera](https://invent.kde.org/plasma-mobile/plasma-camera) 2.1.1 (Ubuntu) | black level of both sensors, a start entry, the app built with our patch |
+| permission question, location, settings, phone service | [trust-store](https://gitlab.com/ubports/development/core/trust-store) and [lomiri-location-service](https://gitlab.com/ubports/development/core/lomiri-location-service) at fixed commits; settings and phone service from the Lomiri team's archive | one patch each, see `packages.sh` |
+| SIM, calls, messages | [oFono](https://git.kernel.org/pub/scm/network/ofono/ofono.git) 2.18, `rmtfs`, `tqftpserv` (Ubuntu) | their services, see 10.9 |
 | sound | PipeWire and WirePlumber (Ubuntu) | sound profiles for both phones, 16-bit samples |
 | firmware: small programs for the chip's own processors | the phone itself, collected once by `tools/firmware.sh` | nothing |
 | calibration: measured at the factory, different in every phone | the `persist` partition of the phone it runs on, at every start | nothing, and it is only read |
@@ -153,7 +155,8 @@ The first run takes longer because it downloads everything; later ones took abou
 |---|---|---|
 | 1 | base | `mmdebstrap` installs Ubuntu into a folder: only what `packages.list` names and what that strictly requires. The result is kept, and made new only when the list changes. |
 | 2 | our files | copies `rootfs/` over it: services, settings, sound profiles |
-| 3 | `fixes.sh` | our versions of packaged files, registered so that apt respects them |
+| 3a | `packages.sh` | four packages built from source with our patches, installed and held |
+| 3b | `fixes.sh` | our versions of packaged files, registered so that apt respects them |
 | 4 | modules, firmware | to `/usr/lib/modules` and `/usr/lib/firmware` |
 | 5 | `adbd` | `bootimg.py take` pulls it out of the RobustBoot image |
 | 6 | inside the new system | language, the user `phone`, services on and off, settings compiled |
@@ -339,6 +342,47 @@ The browser gained from all of this: a test page scrolls at 59 pictures a second
 screen 360 wide, like on other phones (`zoomFactor=2`), and "desktop site" stays off. With it on, YouTube sends its version for computers: the browser needed
 1021 MB instead of 484, and a video had not started after 38 seconds; the phone version had played 31 seconds by then without losing a picture.
 
+### 10.9 The modem, without risk for the phone's identity
+The modem is a computer of its own with its own storage: two partitions (`modemst1`, `modemst2`) and a backup (`fsg`) that hold the IMEI and the radio's
+calibration. It reads and writes them through a program on our side, `rmtfs`. Ubuntu's package lets it write the real partitions. If that goes
+wrong, the phone has lost its identity. So `modem.service` copies them into memory at every start, and `rmtfs` only ever sees the copies (Ubuntu's own service is
+masked). Checksums of the partitions before and after days of use are the same.
+
+```
+modem (own processor) ── QMI messages over QRTR ──► oFono ──► telepathy ──► phone, messages, SIM pages
+        │  its storage: copies in memory
+        └─ location service ──► qmi-gps ──► gpsd ──► gps-relay ──► Lomiri's location service ──► apps
+```
+oFono wants channels for data that the kernel makes only on request, and removes those it finds: `modem-channels` makes them after its start.
+
+**Testing without a SIM:** `ofono-phonesim` (in Ubuntu) plays a modem with a SIM and a caller. With it every page can be opened, a message goes out and
+comes in, and the phone rings. It cannot show the real signal or whether one hears the other.
+
+### 10.10 GPS: four small faults in a row
+| Seen | Cause | Answer |
+|---|---|---|
+| Lomiri expects Android's GPS driver | made for phones with Android's lower half | `qmi-gps` starts the modem's receiver and hands out its text lines; `gpsd` understands those |
+| no position 15 minutes after a start | the location service connects to gpsd once; gpsd drops who is silent for 15 minutes | `gps-relay` stands between: one side stays open for good |
+| positions get older and older | it reads one report in 1.2 s, several come per second | the relay passes on the newest only |
+| no position again after location was off and on, or after the last app had closed | the service forgets how many apps are waiting and counts below zero | `patches/lomiri-location-service.patch` |
+
+### 10.11 The question "may this app know your location?"
+Ubuntu builds the location service without this question: every app gets the position. The program that asks, trust-store, is not in Ubuntu 26.04; the
+two pages in System Settings are commented out in its package. All three are built here (`packages.sh`). What the original expects and this system does not have:
+
+| Expected | Here | Answer |
+|---|---|---|
+| AppArmor in the kernel names the app that asks | not in our kernel, and Debian packages bring no profile | Lomiri starts each app in a systemd unit named after it: `/proc/<pid>/cgroup` tells |
+| an app names its icon by a full path | `Icon=marble` | looked up among the system's icons |
+| the user has a folder for apps of their own | not there, and the lookup gave up | it may be missing |
+
+A switch "off" while a map was open stopped the whole service for good: it waited for itself. The newest source has the repair, so that one is built.
+
+### 10.12 The answered call without a screen
+In two of three tries an answered call ran on, but nothing was on the screen to end it with. The log: "Available channel was not approved". Two programs
+work together: one rings and answers, the other holds the running call and refuses calls nobody has answered. The order came about by chance: when the
+call was handed over before the news "answered" had arrived, it was refused. Now it waits up to two seconds for that news. Such a fault is called a **race**.
+
 ## 11 Testing without writing to the phone
 ```sh
 adb -s <serial> reboot bootloader
@@ -396,14 +440,14 @@ The full list is in [WORKLOG.md](WORKLOG.md). The largest points:
 
 | Point | State |
 |---|---|
-| installing the current zip on the phone's own screen | not done yet |
 | camera data overflow: at times a green and purple picture | seen; cause not found |
 | focusing the back camera | no driver entry for the focus motor, and libcamera has no autofocus for this chip |
 | video in the browser | decoded by the processor; the browser's engine was built without support for this video chip |
 | sleep | the phone has not gone to sleep in this system yet; it costs battery |
 | light, proximity, compass | the kernel has them, the system does not use them |
-| GPS, headphones, saved photos, video recording | not tried in this system |
-| calls, mobile data | off on purpose: the modem's storage service would write the partitions that hold the phone's identity |
+| GPS | the whole way works; a position under the open sky not seen yet |
+| headphones, video recording | not tried in this system |
+| a real SIM | not tried: signal, messages, calls and their sound, mobile data |
 | root over the cable | fine for development, not for a release |
 | firmware in a published zip | no licence known that allows it |
 | ugg | needs a tester; whether it accepts firmware collected from a santoni is unknown |
@@ -428,7 +472,9 @@ The full list is in [WORKLOG.md](WORKLOG.md). The largest points:
 | PARTLABEL | a partition's name |
 | persist | the partition with a phone's calibration and addresses; never written here |
 | PPA | an extra package archive for Ubuntu |
+| QMI, QRTR | the language of Qualcomm's modems, and the way it travels between the processors |
 | rootfs | the whole system as one file system |
 | UCM | sound profiles: which switches of the sound chip belong to which output |
+| VoLTE | calls over LTE; Jio has no others |
 | watchdog | a timer that restarts the phone unless it is reset in time |
 | zram | swap kept compressed in memory |

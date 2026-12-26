@@ -11,4 +11,6 @@ cd "$(dirname "$0")"; K=$(cd "$1" && pwd); P=$(cd "$(dirname "$2")" && pwd)/$(ba
 docker image inspect robustos-ubuntutouch:1 >/dev/null 2>&1 || docker build -t robustos-ubuntutouch:1 .   # (Dockerfile changed: docker rmi it first)
 docker volume create robustos-ubuntutouch >/dev/null
 [ "$OUT/camera/plasma-camera" -nt patches/plasma-camera.patch ] || ./camera.sh "$OUT/camera"
-docker run --rm --privileged -v "$PWD":/src:ro -v "$K":/kernel:ro -v "$P":/programs.img:ro -v "$F":/firmware:ro -v "$OUT/camera":/camera:ro -v robustos-ubuntutouch:/w -v "$OUT":/out robustos-ubuntutouch:1 /src/inside.sh
+P4=$(cat patches/{trust-store,lomiri-location-service,lomiri-system-settings,lomiri-telephony-service}.patch packages.sh | shasum | cut -d" " -f1)
+[ "$(cat "$OUT/packages/made-of" 2>/dev/null)" = "$P4" ] || ./packages.sh "$OUT/packages"
+docker run --rm --privileged -v "$PWD":/src:ro -v "$K":/kernel:ro -v "$P":/programs.img:ro -v "$F":/firmware:ro -v "$OUT/camera":/camera:ro -v "$OUT/packages":/packages:ro -v robustos-ubuntutouch:/w -v "$OUT":/out robustos-ubuntutouch:1 /src/inside.sh

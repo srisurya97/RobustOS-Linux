@@ -1,0 +1,152 @@
+diff --git a/debian/control b/debian/control
+index 214a7a6..34aff37 100644
+--- a/debian/control
++++ b/debian/control
+@@ -73,21 +73,6 @@ Description: Daemon binaries to be used by services
+  .
+  Daemon binaries to be used by services.
+ 
+-Package: trust-store-tests
+-Architecture: any
+-Section: libdevel
+-Depends:
+- libtrust-store2 (= ${binary:Version}),
+- ${misc:Depends},
+- ${shlibs:Depends},
+-Suggests:
+- libtrust-store-dev,
+-Description: Test files for trust-store
+- Provides a common implementation of a trust store to be used by trusted
+- helpers.
+- .
+- This package includes test executables packaged for post-build execution.
+-
+ Package: libtrust-store-doc
+ Architecture: all
+ Section: doc
+diff --git a/debian/rules b/debian/rules
+index 31e9c73..4a9f6ba 100755
+--- a/debian/rules
++++ b/debian/rules
+@@ -6,7 +6,7 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+ # Mir 1 is no longer available in recent Debian or Ubuntu
+ TRUST_STORE_MIR_AGENT_ENABLED = OFF
+ ifeq ($(shell dpkg-vendor --derives-from Ubuntu && echo yes),yes)
+-        TRUST_STORE_MIR_AGENT_ENABLED = ON
++        TRUST_STORE_MIR_AGENT_ENABLED = OFF
+ endif
+ 
+ # The home directory of user buildd does not exist on the builders
+diff --git a/debian/trust-store-tests.install b/debian/trust-store-tests.install
+deleted file mode 100644
+index f738615..0000000
+--- a/debian/trust-store-tests.install
++++ /dev/null
+@@ -1 +0,0 @@
+-usr/lib/*/trust-store-tests
+diff --git a/src/core/trust/common/click_desktop_entry_app_info_resolver.cpp b/src/core/trust/common/click_desktop_entry_app_info_resolver.cpp
+index 5fac91a..62f0d3d 100644
+--- a/src/core/trust/common/click_desktop_entry_app_info_resolver.cpp
++++ b/src/core/trust/common/click_desktop_entry_app_info_resolver.cpp
+@@ -82,7 +82,9 @@ fs::path resolve_desktop_entry_or_throw(const std::string& app_id)
+         return p;
+ 
+     fs::path applications{xdg::data().home() / "applications"};
+-    fs::directory_iterator it(applications), itE;
++    // no apps of the user's own: the folder is not there
++    boost::system::error_code none;
++    fs::directory_iterator it(applications, none), itE;
+     while (it != itE)
+     {
+         if (it->path().filename().string().find(safe_app_id) == 0)
+@@ -130,6 +132,30 @@ std::string name_from_desktop_entry_or_throw(const fs::path& fn)
+     return app_name;
+ }
+ 
++// Apps from Debian packages name an icon of the theme ("marble") instead of a file. The prompt needs a file:
++// the largest one of that name, else the prompt's own.
++std::string icon_from_theme(const std::string& name)
++{
++    if (not name.empty() && name.find('/') == std::string::npos)
++    {
++        for (const auto& dir : xdg::data().dirs())
++        {
++            for (const char* size : {"scalable", "512x512", "256x256", "192x192", "128x128", "96x96", "64x64", "48x48"})
++                for (const char* ext : {".svg", ".png"})
++                {
++                    auto p = dir / "icons" / "hicolor" / size / "apps" / (name + ext);
++                    if (fs::is_regular_file(p)) return p.string();
++                }
++            for (const char* ext : {".svg", ".png"})
++            {
++                auto p = dir / "pixmaps" / (name + ext);
++                if (fs::is_regular_file(p)) return p.string();
++            }
++        }
++    }
++    return "/usr/share/icons/hicolor/512x512/apps/trust-prompt.png";
++}
++
+ std::string icon_from_desktop_entry_or_throw(const fs::path& fn)
+ {
+     Error g;
+@@ -142,10 +168,7 @@ std::string icon_from_desktop_entry_or_throw(const fs::path& fn)
+ 
+     auto l10n_app_icon = g_key_file_get_locale_string(key_file.get(), G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_ICON, nullptr, &g.error);
+ 
+-    if (g.error) throw std::runtime_error
+-    {
+-        "Failed to query icon [" + std::string(g.error->message) + "]"
+-    };
++    if (g.error) return icon_from_theme("");
+ 
+     // We expect an absolute path to a regular file representing the icon. Ideally, we should
+     // also run further checks like the file not being part of another app for example.
+@@ -155,10 +178,7 @@ std::string icon_from_desktop_entry_or_throw(const fs::path& fn)
+ 
+     auto nonl10n_app_icon = g_key_file_get_string(key_file.get(), G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_ICON, &g.error);
+ 
+-    if (g.error) throw std::runtime_error
+-    {
+-        "Failed to query icon [" + std::string(g.error->message) + "]"
+-    };
++    if (g.error) return icon_from_theme("");
+ 
+     fs::path nonl10n_p{nonl10n_app_icon};
+     if (nonl10n_p.is_absolute() && fs::is_regular_file(fs::status(nonl10n_p))) {
+@@ -168,13 +188,7 @@ std::string icon_from_desktop_entry_or_throw(const fs::path& fn)
+         return nonl10n_app_icon;
+     }
+ 
+-    throw std::runtime_error
+-    {
+-        "Icon path is either not absolute or not pointing to a regular file ["
+-        + std::string{l10n_app_icon} + ", "
+-        + std::string{nonl10n_app_icon}
+-        + "]"
+-    };
++    return icon_from_theme(nonl10n_app_icon);
+ }
+ }
+ 
+diff --git a/src/core/trust/dbus/agent.cpp b/src/core/trust/dbus/agent.cpp
+index 0ea3ee2..59ee2fe 100644
+--- a/src/core/trust/dbus/agent.cpp
++++ b/src/core/trust/dbus/agent.cpp
+@@ -16,6 +16,7 @@
+  * Authored by: Thomas Voß <thomas.voss@canonical.com>
+  */
+ 
++#include <iostream>
+ #include <core/trust/dbus/agent.h>
+ 
+ boost::format core::trust::dbus::Agent::default_service_name_pattern()
+@@ -74,7 +75,7 @@ core::trust::dbus::Agent::Skeleton::Skeleton(const Configuration& config)
+             reply->writer() << authenticate_request_with_parameters(params);
+         } catch(const std::exception& e)
+         {
+-            // TODO(tvoss): we should report the error locally here.
++            std::cerr << "Cannot ask for " << params.application.id << ": " << e.what() << std::endl;
+             reply = core::dbus::Message::make_error(in, Errors::CouldNotDetermineConclusiveAnswer::name, "");
+         } catch(...)
+         {

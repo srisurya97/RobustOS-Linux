@@ -20,6 +20,8 @@ R=$W/root; rm -rf $R; cp -a $T $R
 sed -i "s|$W/lomiri.gpg|/etc/apt/keyrings/lomiri.gpg|" $R/etc/apt/sources.list $R/etc/apt/sources.list.d/* 2>/dev/null || true
 cp -r --no-preserve=ownership /src/rootfs/. $R/; chmod 755 $R/usr/local/sbin/* $R/usr/local/lib/*
 for x in qmi-gps gps-relay; do gcc -O2 -Wall -s -o $R/usr/local/sbin/$x /src/src/$x.c; done
+# the packages with a change of ours (packages.sh); held, or an update would bring the unpatched ones back
+mkdir $R/tmp/p; cp /packages/*.deb $R/tmp/p/; chroot $R sh -ec 'dpkg -i /tmp/p/*.deb > /tmp/p/log 2>&1 || { tail -20 /tmp/p/log; exit 1; }; for d in /tmp/p/*.deb; do dpkg-deb -f $d Package; done | xargs apt-mark hold'; rm -rf $R/tmp/p
 sh /src/fixes.sh $R /camera/plasma-camera || exit 1
 V=$(cat /kernel/version.txt); mkdir -p $R/usr/lib/modules; tar -xf /kernel/mods.tar -C $R/usr lib/modules/$V --no-same-owner
 mkdir -p $R/usr/lib/firmware; (cd /firmware; cut -d" " -f3 SHA256SUMS | tar -cf - -T -) | tar -xf - -C $R/usr/lib/firmware --no-same-owner; chmod -R u=rwX,go=rX $R/usr/lib/firmware

@@ -1,0 +1,153 @@
+diff -ruN a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt	2026-10-30 11:44:35.000000000 +0000
++++ b/CMakeLists.txt	2026-12-26 04:30:07.627764004 +0000
+@@ -37,7 +37,7 @@
+ pkg_search_module(GD4 REQUIRED IMPORTED_TARGET gnome-desktop-4)
+ pkg_check_modules(LIBSYSTEMD REQUIRED IMPORTED_TARGET libsystemd)
+ pkg_check_modules(POLKIT_AGENT REQUIRED IMPORTED_TARGET polkit-agent-1)
+-#pkg_check_modules(TRUST_STORE REQUIRED IMPORTED_TARGET trust-store)
++pkg_check_modules(TRUST_STORE REQUIRED IMPORTED_TARGET trust-store)
+ pkg_search_module(UPOWER_GLIB REQUIRED IMPORTED_TARGET upower-glib)
+ pkg_search_module(ACCOUNTSSERVICE REQUIRED IMPORTED_TARGET accountsservice)
+ if (ENABLE_UBUNTU_ACCOUNTSSERVICE)
+diff -ruN a/debian/control b/debian/control
+--- a/debian/control	2026-10-30 11:44:35.000000000 +0000
++++ b/debian/control	2026-12-26 04:30:07.629764004 +0000
+@@ -5,7 +5,7 @@
+  Marius Gripsgard <marius@ubports.com>,
+  Mike Gabriel <sunweaver@debian.org>,
+ Section: misc
+-Build-Depends:
++Build-Depends: libtrust-store-dev,
+  debhelper-compat (= 13),
+  dh-sequence-python3,
+  dh-sequence-user-session-migration,
+diff -ruN a/plugins/security-privacy/AppAccess.qml b/plugins/security-privacy/AppAccess.qml
+--- a/plugins/security-privacy/AppAccess.qml	2026-10-30 11:44:35.000000000 +0000
++++ b/plugins/security-privacy/AppAccess.qml	2026-12-26 04:30:07.629764004 +0000
+@@ -72,23 +72,11 @@
+             ListModel {
+                 id: appsModel
+                 ListElement {
+-                    name: QT_TR_NOOP("Camera")
+-                    caption: QT_TR_NOOP("Apps that have requested access to your camera")
+-                    trustStoreService: "CameraService"
+-                    service: "camera"
+-                }
+-                ListElement {
+                     name: QT_TR_NOOP("Location")
+                     caption: QT_TR_NOOP("Apps that have requested access to your location")
+                     trustStoreService: "LomiriLocationService"
+                     service: "location"
+                 }
+-                ListElement {
+-                    name: QT_TR_NOOP("Microphone")
+-                    caption: QT_TR_NOOP("Apps that have requested access to your microphone")
+-                    trustStoreService: "PulseAudio"
+-                    service: "microphone"
+-                }
+             }
+ 
+             Repeater {
+diff -ruN a/plugins/security-privacy/CMakeLists.txt b/plugins/security-privacy/CMakeLists.txt
+--- a/plugins/security-privacy/CMakeLists.txt	2026-10-30 11:44:35.000000000 +0000
++++ b/plugins/security-privacy/CMakeLists.txt	2026-12-26 04:30:07.628764004 +0000
+@@ -18,11 +18,11 @@
+     ${LIBSYSTEMD_LDFLAGS})
+ 
+ set(QML_SOURCES
+-#    AppAccess.qml
+-#    AppAccessControl.qml
++    AppAccess.qml
++    AppAccessControl.qml
+     Encryption.qml
+     here-terms.qml
+-#     Location.qml
++     Location.qml
+     LockSecurity.qml
+     Ofono.qml
+     PageComponent.qml
+@@ -43,8 +43,8 @@
+     questionaire.h
+     securityprivacy.cpp
+     securityprivacy.h
+-#    trust-store-model.cpp
+-#    trust-store-model.h
++    trust-store-model.cpp
++    trust-store-model.h
+ )
+ add_library(LomiriSecurityPrivacyPanel MODULE ${PANEL_SOURCES} ${QML_SOURCES})
+ 
+@@ -53,7 +53,7 @@
+     QT_NO_KEYWORDS)
+ target_include_directories(LomiriSecurityPrivacyPanel PRIVATE
+     ${Intl_INCLUDE_DIRS}
+-#    ${TRUST_STORE_INCLUDE_DIRS}
++    ${TRUST_STORE_INCLUDE_DIRS}
+     ${GLIB_INCLUDE_DIRS}
+     ${DEVICEINFO_INCLUDE_DIRS}
+ )
+@@ -65,7 +65,7 @@
+     Qt5::Quick
+     Qt5::DBus
+     LomiriSystemSettingsPrivate
+-#    ${TRUST_STORE_LDFLAGS}
++    ${TRUST_STORE_LDFLAGS}
+     ${GLIB_LDFLAGS}
+     ${DEVICEINFO_LDFLAGS}
+ )
+diff -ruN a/plugins/security-privacy/PageComponent.qml b/plugins/security-privacy/PageComponent.qml
+--- a/plugins/security-privacy/PageComponent.qml	2026-10-30 11:44:35.000000000 +0000
++++ b/plugins/security-privacy/PageComponent.qml	2026-12-26 04:30:07.628764004 +0000
+@@ -65,15 +65,15 @@
+             case 'location':
+                 page = Qt.resolvedUrl("Location.qml");
+                 break;
+-//          case 'permissions':
+-//              page = Qt.resolvedUrl("AppAccess.qml")
+-//              break;
+-            }
+-//      } else if (pluginOptions && pluginOptions['service']) {
+-//          // This whole else if branch will be removed once the
+-//          // camera app asks for [1] as described in lp:1545733.
+-//          // [1] settings:///system/permissions?service=camera
+-//          page = Qt.resolvedUrl("AppAccess.qml");
++          case 'permissions':
++              page = Qt.resolvedUrl("AppAccess.qml")
++              break;
++            }
++      } else if (pluginOptions && pluginOptions['service']) {
++          // This whole else if branch will be removed once the
++          // camera app asks for [1] as described in lp:1545733.
++          // [1] settings:///system/permissions?service=camera
++          page = Qt.resolvedUrl("AppAccess.qml");
+         }
+         if (page) {
+             pageStack.addPageToNextColumn(root, page, opts);
+@@ -214,10 +214,10 @@
+                 value: locationActionGroup.enabled.state
+             }
+ 
+-//            SettingsListItems.SingleValueProgression {
+-//                text: i18n.tr("App permissions")
+-//                onClicked: pageStack.addPageToNextColumn(root, Qt.resolvedUrl("AppAccess.qml"), {pluginManager: pluginManager})
+-//            }
++            SettingsListItems.SingleValueProgression {
++                text: i18n.tr("App permissions")
++                onClicked: pageStack.addPageToNextColumn(root, Qt.resolvedUrl("AppAccess.qml"), {pluginManager: pluginManager})
++            }
+         }
+     }
+ }
+diff -ruN a/plugins/security-privacy/plugin.cpp b/plugins/security-privacy/plugin.cpp
+--- a/plugins/security-privacy/plugin.cpp	2026-10-30 11:44:35.000000000 +0000
++++ b/plugins/security-privacy/plugin.cpp	2026-12-26 04:30:07.628764004 +0000
+@@ -37,7 +37,7 @@
+     Q_ASSERT(uri == QLatin1String("Lomiri.SystemSettings.SecurityPrivacy"));
+     qmlRegisterSingletonType<Connectivity>(uri, 1, 0, "Connectivity", connectivitySingeltonProvider);
+     qmlRegisterType<SecurityPrivacy>(uri, 1, 0, "LomiriSecurityPrivacyPanel");
+-//    qmlRegisterType<TrustStoreModel>(uri, 1, 0, "TrustStoreModel");
++    qmlRegisterType<TrustStoreModel>(uri, 1, 0, "TrustStoreModel");
+ }
+ 
+ void BackendPlugin::initializeEngine(QQmlEngine *engine, const char *uri)

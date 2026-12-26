@@ -1,0 +1,60 @@
+diff -ruN a/handler/handler.cpp b/handler/handler.cpp
+--- a/handler/handler.cpp	2026-10-30 21:10:26.000000000 +0000
++++ b/handler/handler.cpp	2026-12-26 04:48:41.555180006 +0000
+@@ -25,6 +25,7 @@
+ #include "protocolmanager.h"
+ #include "telepathyhelper.h"
+ 
++#include <QTimer>
+ #include <TelepathyQt/MethodInvocationContext>
+ #include <TelepathyQt/CallChannel>
+ #include <TelepathyQt/TextChannel>
+@@ -176,17 +177,40 @@
+         incoming = !callChannel->isRequested();
+     }
+ 
+-    if (incoming && callChannel->callState() != Tp::CallStateAccepted && callChannel->callState() != Tp::CallStateActive) {
+-        qWarning() << "Available channel was not approved by telephony-service-approver, ignoring it.";
++    auto approved = [callChannel]() {
++        return callChannel->callState() == Tp::CallStateAccepted || callChannel->callState() == Tp::CallStateActive;
++    };
++    auto announce = [this, context, callChannel]() {
+         if (context) {
+-            context->setFinishedWithError(TP_QT_ERROR_NOT_CAPABLE, "Only channels approved and accepted by telephony-service-approver are supported");
++            context->setFinished();
+         }
++        Q_EMIT callChannelAvailable(callChannel);
++    };
++    if (!incoming || approved()) {
++        announce();
+         return;
+     }
+ 
+-    if (context) {
+-        context->setFinished();
+-    }
+-
+-    Q_EMIT callChannelAvailable(callChannel);
++    // The approver accepts the call and passes the channel on; the news of the accepted call can arrive here after
++    // the channel does. Wait a little for it, or the call runs without anything to see or end it with
++    QObject *waiting = new QObject(this);
++    connect(callChannel.data(), &Tp::CallChannel::callStateChanged, waiting, [waiting, callChannel, approved, announce]() {
++        if (approved()) {
++            callChannel->disconnect(waiting);
++            delete waiting->findChild<QTimer*>();
++            waiting->deleteLater();
++            announce();
++        }
++    });
++    QTimer *timer = new QTimer(waiting);
++    timer->setSingleShot(true);
++    connect(timer, &QTimer::timeout, waiting, [waiting, callChannel, context]() {
++        callChannel->disconnect(waiting);
++        waiting->deleteLater();
++        qWarning() << "Available channel was not approved by telephony-service-approver, ignoring it.";
++        if (context) {
++            context->setFinishedWithError(TP_QT_ERROR_NOT_CAPABLE, "Only channels approved and accepted by telephony-service-approver are supported");
++        }
++    });
++    timer->start(2000);
+ }

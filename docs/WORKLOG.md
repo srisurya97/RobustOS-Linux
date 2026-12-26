@@ -27,6 +27,12 @@ Tried on one phone, the Xiaomi Redmi 4X (santoni). The Redmi Note 5A Prime (ugg)
 | memory | compressed swap; Lomiri is the last to be ended |
 | start: 40 s from the menu to the home screen, before 55 s | housekeeping jobs moved to 20 minutes after the start |
 
+| modem: starts by itself, finds the networks around, both SIM slots seen | `modem.service`: its storage is served from copies in memory, the partitions with the phone's identity are never written; oFono instead of ModemManager |
+| SIM, messages, calls: pages, sending, receiving, ringing, answering, holding | `modem-channels`, `ofono-account`; tried with `ofono-phonesim`, a simulated SIM. 5 answered calls of 5 show their screen (`patches/lomiri-telephony-service.patch`) |
+| GPS: receiver to map app (Marble Maps) | `qmi-gps`, gpsd, `gps-relay`; the receiver is on only while an app wants a position |
+| location permission, its switch per app, location off and on | `packages.sh`: trust-store, location service, settings |
+| `sudo` without a question while no password is set | `/etc/pam.d/sudo`: Ubuntu's new sudo refuses an empty password |
+
 ## Install zip
 - one file with system, kernel and the makers' firmware for santoni and ugg; nothing is copied from the phone's Android
 - `os-release` in the zip: RobustBoot shows which system it is
@@ -40,8 +46,11 @@ Tried on one phone, the Xiaomi Redmi 4X (santoni). The Redmi Note 5A Prime (ugg)
 | focusing | the back camera's focus motor has no driver entry in the kernel yet, and libcamera no focusing for this chip |
 | camera colours | dark pictures are lightened now; a colour matrix still turns bright spots pink with libcamera 0.7, and single pixels are coloured wrongly |
 | YouTube | video is decoded by the processor; the browser's engine was built without support for the phone's video chip; 720p at 60 frames loses almost half of them |
-| headphones, video recording, vibration, GPS, suspend | not tried in this system |
-| calls, messages, mobile data | off on purpose: the modem's storage service would write the partitions with the phone's identity |
+| headphones, video recording, vibration, suspend | not tried in this system |
+| GPS | no position under the open sky seen yet in this system |
+| a real SIM | signal, messages, calls, mobile data not tried; the sound of a call has no path set up yet; Jio has no calls without VoLTE, which is missing |
+| permission for camera and microphone | no app asks: only the location service does |
+| location permission is a question, not a wall | without AppArmor profiles for the apps, a program that means harm can go around it |
 | large copies over the cable (adb) | break off now and then |
 | the fault in Mesa | not reported to its authors yet |
 | ugg | needs a tester; its cameras are not in the kernel |
