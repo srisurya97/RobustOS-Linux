@@ -1,0 +1,20 @@
+#!/bin/sh
+# The modem's data channels, rmnet_data0..3 on rmnet_ipa0. oFono looks for them when it starts, but removes the ones that are
+# there first: so they are made after its start, and then it is shown the main interface once more.
+[ -d /sys/class/net/rmnet_ipa0 ] || exit 0
+n=0; while ls -d /sys/class/net/rmnet_data* >/dev/null 2>&1 && [ $n -lt 50 ]; do sleep 0.1; n=$((n + 1)); done
+sleep 0.5
+for i in 0 1 2 3; do ip link add link rmnet_ipa0 name rmnet_data$i mtu 1500 type rmnet mux_id $((i + 1)); done
+udevadm trigger --action=add /sys/class/net/rmnet_ipa0
+# and switched on, for the SIM, calls and messages (nothing else does it). Once online here, it stays as the user leaves it
+m=""; n=0
+while [ $n -lt 40 ]; do
+    m=$(dbus-send --system --print-reply --dest=org.ofono / org.ofono.Manager.GetModems 2>/dev/null | sed -n 's#.*object path "\(/qrtrsoc[^"]*\)".*#\1#p' | head -1)
+    [ -n "$m" ] && break
+    sleep 0.5; n=$((n + 1))
+done
+[ -n "$m" ] || { echo "oFono found no modem"; exit 0; }
+for x in Powered Online; do
+    dbus-send --system --print-reply --reply-timeout=30000 --dest=org.ofono "$m" org.ofono.Modem.SetProperty string:$x variant:boolean:true >/dev/null || echo "$x: not done"
+done
+exit 0

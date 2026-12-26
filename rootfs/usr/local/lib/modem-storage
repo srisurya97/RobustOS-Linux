@@ -1,0 +1,8 @@
+#!/bin/sh
+# The modem keeps its settings and the phone's identity (IMEI, radio calibration) in four partitions and wants to write there.
+# It gets copies in memory instead, new ones at every start; the partitions themselves are only read, and locked against writing.
+umask 077; d=/run/modem-storage; mkdir -p $d
+for x in modemst1:modem_fs1 modemst2:modem_fs2 fsg:modem_fsg fsc:modem_fsc; do
+    p=/dev/disk/by-partlabel/${x%%:*}; [ -b $p ] || exit 1
+    blockdev --setro $p; [ -s $d/${x##*:} ] || cat $p > $d/${x##*:}
+done

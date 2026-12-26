@@ -18,7 +18,8 @@ if [ "$(cat $W/base.id 2>/dev/null)" != "$want" ]; then
 fi
 R=$W/root; rm -rf $R; cp -a $T $R
 sed -i "s|$W/lomiri.gpg|/etc/apt/keyrings/lomiri.gpg|" $R/etc/apt/sources.list $R/etc/apt/sources.list.d/* 2>/dev/null || true
-cp -r --no-preserve=ownership /src/rootfs/. $R/; chmod 755 $R/usr/local/sbin/* $R/usr/local/lib/lomiri-scale
+cp -r --no-preserve=ownership /src/rootfs/. $R/; chmod 755 $R/usr/local/sbin/* $R/usr/local/lib/*
+gcc -O2 -Wall -s -o $R/usr/local/sbin/qmi-gps /src/src/qmi-gps.c
 sh /src/fixes.sh $R /camera/plasma-camera || exit 1
 V=$(cat /kernel/version.txt); mkdir -p $R/usr/lib/modules; tar -xf /kernel/mods.tar -C $R/usr lib/modules/$V --no-same-owner
 mkdir -p $R/usr/lib/firmware; (cd /firmware; cut -d" " -f3 SHA256SUMS | tar -cf - -T -) | tar -xf - -C $R/usr/lib/firmware --no-same-owner; chmod -R u=rwX,go=rX $R/usr/lib/firmware
@@ -34,17 +35,23 @@ systemctl mask motd-news.timer e2scrub_all.timer ua-timer.timer systemd-networkd
 # not needed here, for memory: scripts for systemd-networkd (NetworkManager is used), a second system log; printing starts when something prints
 systemctl mask networkd-dispatcher.service rsyslog.service syslog.socket >/dev/null 2>&1
 systemctl disable cups.service >/dev/null 2>&1; systemctl enable cups.socket cups.path >/dev/null 2>&1
+# the modem: only our own service may start it, with copies of its storage (the package's writes to the partitions)
+systemctl mask rmtfs.service rmtfs-dir.service >/dev/null 2>&1; systemctl disable gpsd.service qrtr-ns.service >/dev/null 2>&1
+systemctl enable modem.service tqftpserv.service ofono.service qmi-gps.service gpsd.socket >/dev/null 2>&1
+# ringtone and message sound: the preset paths (sounds/ubuntu) do not exist in Ubuntu
+mkdir -p -m 775 /var/lib/AccountsService/users; printf "[com.lomiri.touch.AccountsService.Sound]\nIncomingCallSound='/usr/share/sounds/lomiri/ringtones/Ubuntu.ogg'\nIncomingMessageSound='/usr/share/sounds/lomiri/notifications/Xylo.ogg'\n\n[User]\nSystemAccount=false\n" > /var/lib/AccountsService/users/phone; chmod 600 /var/lib/AccountsService/users/phone
 glib-compile-schemas /usr/share/glib-2.0/schemas
 rm -f /etc/machine-id /var/lib/dbus/machine-id; touch /etc/machine-id; apt-get clean; rm -rf /var/lib/apt/lists/*
 ls /usr/share/wayland-sessions /usr/share/xsessions /usr/share/lightdm/sessions 2>/dev/null || true
 C
 dpkg-query --admindir=$R/var/lib/dpkg -W > /out/packages.txt
 v=$(cat /src/VERSION); u=$(sed -n 's/^VERSION_ID="\{0,1\}\([^"]*\).*/\1/p' $R/usr/lib/os-release)
-rm -f $R/etc/os-release; sed -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"RobustOS-Linux $v\"/" -e 's/^NAME=.*/NAME="RobustOS-Linux"/' \
+# os-release: "RobustOS-Linux" for the zip and whoever installs it; inside the system Lomiri shows "Ubuntu Touch" and Ubuntu's own version
+rm -f $R/etc/os-release; sed -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"RobustOS-Linux $v\"/" -e 's/^NAME=.*/NAME="Ubuntu Touch"/' \
     -e 's#^HOME_URL=.*#HOME_URL="https://github.com/srisurya97/RobustOS-Linux"#' -e '/^SUPPORT_URL=/d; /^BUG_REPORT_URL=/d; /^PRIVACY_POLICY_URL=/d; /^LOGO=/d' \
-    $R/usr/lib/os-release > $R/etc/os-release; echo "built on Ubuntu $u"
+    $R/usr/lib/os-release > /tmp/os-release; sed "s/^PRETTY_NAME=.*/$(grep ^PRETTY_NAME= $R/usr/lib/os-release)/" /tmp/os-release > $R/etc/os-release; echo "built on Ubuntu $u"
 u=$(du -sm $R | cut -f1); rm -f /out/rootfs.img; truncate -s $((u * 115 / 100 + 200))M /out/rootfs.img
 mke2fs -q -t ext4 -L robustos -O ^orphan_file,^metadata_csum_seed -d $R /out/rootfs.img; echo "rootfs: $u MiB, $(wc -l < /out/packages.txt) packages"
 python3 /src/bootimg.py make /kernel/Image.gz-dtb /src/initramfs/init $R/usr/bin/busybox /out/boot.img
 cp /kernel/version.txt /out/kernel.txt
-python3 /src/zip.py /out/rootfs.img /out/boot.img /src/installer/update-binary $R/etc/os-release "$v" /out/RobustOS-Linux-$v.zip
+python3 /src/zip.py /out/rootfs.img /out/boot.img /src/installer/update-binary /tmp/os-release "$v" /out/RobustOS-Linux-$v.zip

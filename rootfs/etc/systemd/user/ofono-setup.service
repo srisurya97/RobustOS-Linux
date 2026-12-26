@@ -1,0 +1,8 @@
+# the notifications about calls and messages wait for a unit of this name, which Ubuntu does not have
+[Unit]
+Description=Telepathy account for the modem
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/lib/ofono-account

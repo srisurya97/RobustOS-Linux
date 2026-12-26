@@ -1,0 +1,15 @@
+[Unit]
+Description=The modem, with copies of its storage
+ConditionPathExists=/usr/lib/firmware/modem.mdt
+After=tqftpserv.service
+Wants=tqftpserv.service
+
+[Service]
+ExecStartPre=/usr/local/lib/modem-storage
+# -s: starts the modem and stops it with this service
+ExecStart=/usr/bin/rmtfs -s -o /run/modem-storage
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

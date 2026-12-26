@@ -1,0 +1,21 @@
+#!/bin/sh
+# Calls and messages need a Telepathy account for the modem. Lomiri's own script (lomiri-ofono-setup) makes them for Android
+# modems only; this one makes "account0" for the modem oFono shows, and corrects it when the modem's name has changed.
+a=ofono/ofono/account0; m=""; n=0
+while [ $n -lt 30 ]; do
+    m=$(dbus-send --system --print-reply --dest=org.ofono / org.ofono.Manager.GetModems 2>/dev/null | sed -n 's#.*object path "\([^"]*\)".*#\1#p' | head -1)
+    [ -n "$m" ] && break
+    sleep 1; n=$((n + 1))
+done
+[ -n "$m" ] || exit 0
+# accounts of modems that are gone
+for x in $(mc-tool list 2>/dev/null | grep '^ofono/ofono/'); do
+    p=$(mc-tool show $x | sed -n 's/.*modem-objpath = //p')
+    dbus-send --system --print-reply --dest=org.ofono "${p:-/none}" org.ofono.Modem.GetProperties >/dev/null 2>&1 || mc-tool remove $x
+done
+have=$(mc-tool show $a 2>/dev/null | sed -n 's/.*modem-objpath = //p')
+[ "$have" = "$m" ] && exit 0
+[ -n "$have" ] && mc-tool remove $a
+mc-tool add ofono/ofono account0 string:modem-objpath="$m" >/dev/null && mc-tool enable $a && mc-tool auto-connect $a on && mc-tool display $a "SIM 1"
+gsettings set com.lomiri.phone sim-names "{'$m': 'SIM 1'}" 2>/dev/null
+exit 0

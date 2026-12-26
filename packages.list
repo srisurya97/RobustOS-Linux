@@ -1,7 +1,9 @@
 # the system
 systemd-sysv udev dbus sudo locales tzdata ca-certificates kmod iproute2 iputils-ping less nano e2fsprogs busybox-static
 # network, sound, sensors, phone
-network-manager wpasupplicant wireless-regdb bluez pipewire-pulse wireplumber libspa-0.2-bluetooth pulseaudio-utils alsa-utils alsa-ucm-conf iio-sensor-proxy modemmanager
+network-manager wpasupplicant wireless-regdb bluez pipewire-pulse wireplumber libspa-0.2-bluetooth pulseaudio-utils alsa-utils alsa-ucm-conf iio-sensor-proxy
+# the modem: its storage, files and services; SIM, calls and messages (oFono, instead of ModemManager); GPS
+rmtfs tqftpserv qrtr-tools libqmi-utils ofono ofono-scripts telepathy-ofono gpsd
 libqt5multimedia5-plugins gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-pipewire gstreamer1.0-libcamera libcamera-ipa libspa-0.2-libcamera systemd-zram-generator
 upower rtkit polkitd accountsservice
 # graphics
@@ -10,7 +12,7 @@ libgl1-mesa-dri libegl1 libgles2 mir-platform-graphics-gbm-kms fonts-ubuntu
 lightdm lomiri lomiri-desktop-session lomiri-greeter lomiri-keyboard qt6-wayland maliit-inputcontext-qt5 maliit-inputcontext-gtk3 python3-xdg python3-gi lomiri-keyboard-english lomiri-keyboard-emoji lomiri-sounds ciborium lomiri-polkit-agent lomiri-system-settings lomiri-app-launch-tools repowerd xwayland
 lomiri-terminal-app lomiri-filemanager-app lomiri-calculator-app lomiri-clock-app plasma-camera breeze-icon-theme gnome-system-monitor lomiri-gallery-app lomiri-music-app morph-browser
 lomiri-dialer-app lomiri-messaging-app lomiri-addressbook-app
-lomiri-calendar-app lomiri-weather-app lomiri-docviewer-app lomiri-mediaplayer-app lomiri-dekko-app lomiri-teleports-app lomiri-tfamanager-app lomiri-cloudsync-app lomiri-camerascanner-app morph-webapp-container
+lomiri-calendar-app lomiri-weather-app lomiri-docviewer-app lomiri-mediaplayer-app lomiri-dekko-app lomiri-teleports-app lomiri-tfamanager-app lomiri-cloudsync-app lomiri-camerascanner-app morph-webapp-container marble-maps
 # accounts, calendars and contacts from the net
 lomiri-system-settings-online-accounts lomiri-online-accounts-plugin-google lomiri-online-accounts-plugin-nextcloud lomiri-online-accounts-plugin-nextcloud-caldav lomiri-online-accounts-plugin-nextcloud-carddav lomiri-online-accounts-plugin-owncloud lomiri-online-accounts-plugin-caldav-generic lomiri-online-accounts-plugin-carddav-generic lomiri-online-accounts-plugin-microsoft buteo-syncfw-plugins buteo-syncfw-plugin-google buteo-syncfw-plugin-caldav buteo-syncfw-plugin-carddav
 # position; indicators; settings pages

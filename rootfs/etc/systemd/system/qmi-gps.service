@@ -1,0 +1,11 @@
+[Unit]
+Description=The modem's GPS receiver as /run/gps, for gpsd
+After=modem.service
+
+[Service]
+ExecStart=/usr/local/sbin/qmi-gps
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
