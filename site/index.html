@@ -35,28 +35,56 @@ footer{display:flex;flex-wrap:wrap;gap:14px 36px;justify-content:space-between;p
 nav a:first-child{font-size:28px;font-weight:300;letter-spacing:-.01em}
 ol li{grid-template-columns:minmax(0,1fr)!important}ol p{color:var(--ink);font-size:17px}
 @media(max-width:520px){nav a:first-child{font-size:21px}}
+.tb{border:1px solid var(--edge);border-radius:26px;background:var(--card);margin-top:44px;overflow:hidden}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:left;vertical-align:top;padding:15px 26px}th{font-weight:400;font-size:15px;color:var(--t2);padding-block:20px}th small{display:block;font-size:13px}td{border-top:1px solid #29292b;font-size:17px}td.y{color:var(--accent)}td.n{color:#8b8b90}
+@media(max-width:820px){.tb{margin-top:30px}th,td{padding:13px 8px;font-size:16px}th{font-size:14px}th:first-child,td:first-child{padding-left:18px}.ph3 th:first-child,.ph3 td:first-child{width:40%}.ph3 td{font-size:15px}}
 </style></head><body>
 <nav aria-label="Main"><a href="#top">RobustOS-UbuntuTouch</a><a class="x" href="#get">install</a><a class="x" href="/">Robust</a><a href="https://github.com/srisurya97/RobustOS-UbuntuTouch">GitHub</a></nav>
 <main id="top">
 <div class="w hero"><div><h1>Ubuntu Touch, beside your Android.</h1>
 <p>Ubuntu 26.04 with the Lomiri interface, on Linux 7.4. Your Android stays, and you choose one when the phone starts.</p>
 <div class="row"><a class="btn p" href="https://github.com/srisurya97/RobustOS-UbuntuTouch/releases/tag/v0.1-r2">download 0.1</a><a class="btn" href="#get">how to install</a></div>
-<p class="note">A first test version for <a href="/#phones">supported phones</a>, not for daily use.</p></div>
+<p class="note">A first test version for <a href="#phones">supported phones</a>, not for daily use.</p></div>
 <div class="phones"><div class="ph"><img src="img/home.webp" width="720" height="1280" alt="Home screen with the launcher at the left"></div><div class="ph"><img src="img/apps.webp" width="720" height="1280" alt="All installed apps"></div></div></div>
 <section class="w"><h2>on the phone</h2><div class="three">
 <div><div class="crop"><img src="img/settings.webp" width="720" height="1280" loading="lazy" alt="System settings"></div><h3>all settings</h3><p>Wi-Fi, sound, look and permissions in one place.</p></div>
 <div><div class="crop"><img src="img/music.webp" width="720" height="1280" loading="lazy" alt="Music app"></div><h3>apps included</h3><p>Browser, camera, music, files, calendar, terminal. More with apt.</p></div>
 <div><div class="crop"><img src="img/map.webp" width="720" height="1280" loading="lazy" alt="Map of the area around the Eiffel Tower"></div><h3>maps</h3><p>Marble Maps, shown here at a test position.</p></div>
 </div></section>
+<section class="w" id="phones"><h2>supported phones</h2><div class="tb ph3"><table>
+<thead><tr><th>phone</th><th>code name</th><th>chip</th></tr></thead>
+<tbody><tr><td>Xiaomi Redmi 4X</td><td data-l="code name">santoni</td><td data-l="chip">Snapdragon 435 (MSM8940)</td></tr>
+<tr><td>Xiaomi Redmi Note 5A Prime / Y1</td><td data-l="code name">ugg</td><td data-l="chip">Snapdragon 435 (MSM8940)</td></tr></tbody></table></div></section>
+<section class="w" id="hardware"><h2>supported hardware</h2><div class="tb"><table>
+<thead><tr><th>hardware</th><th>supported</th></tr></thead>
+<tbody><tr><td>screen, 60 pictures a second</td><td class="y">yes</td></tr>
+<tr><td>touch, volume and power keys</td><td class="y">yes</td></tr>
+<tr><td>internal storage and SD card</td><td class="y">yes</td></tr>
+<tr><td>Wi-Fi</td><td class="y">yes</td></tr>
+<tr><td>USB to a computer</td><td class="y">yes</td></tr>
+<tr><td>USB sticks</td><td class="n">not yet</td></tr>
+<tr><td>battery level</td><td class="y">yes</td></tr>
+<tr><td>vibration</td><td class="n">not yet</td></tr>
+<tr><td>graphics unit</td><td class="y">yes</td></tr>
+<tr><td>loudspeaker, microphone</td><td class="y">yes</td></tr>
+<tr><td>headphones</td><td class="n">not yet</td></tr>
+<tr><td>front and back camera</td><td class="y">photos</td></tr>
+<tr><td>video decoding</td><td class="y">yes</td></tr>
+<tr><td>Bluetooth</td><td class="y">finds devices</td></tr>
+<tr><td>sensors</td><td class="y">turns the screen</td></tr>
+<tr><td>GPS</td><td class="y">yes</td></tr>
+<tr><td>mobile network</td><td class="y">finds networks</td></tr>
+<tr><td>suspend</td><td class="n">not yet</td></tr>
+</tbody></table></div>
+<p style="margin-top:20px">The list describes santoni. On ugg the cameras are not supported, and other parts can differ. <a href="https://github.com/srisurya97/RobustOS-UbuntuTouch/issues">Tell us what you see</a>.</p></section>
 <section class="w" id="get"><h2>install it</h2>
-<ol><li><p>Look up your phone in <a href="/#phones">supported phones</a>.</p></li>
+<ol><li><p>Look up your phone in <a href="#phones">supported phones</a>.</p></li>
 <li><p>Install <a href="/RobustBoot/">RobustBoot 0.7</a>, and back up what you need.</p></li>
 <li><p>Copy <a href="https://github.com/srisurya97/RobustOS-UbuntuTouch/releases/tag/v0.1-r2">the zip</a> to the SD card.</p></li>
 <li><p>In RobustBoot, tap install, choose the zip, and set the size with the slider.</p></li>
 <li><p>Start Ubuntu Touch from the boot menu. It asks for language, Wi-Fi, name and a password.</p></li></ol></section>
 <section class="w" id="know"><h2 style="margin-bottom:30px">good to know</h2>
 <details open><summary>Do not keep private data on it yet</summary><p>Whoever connects a cable gets full access, and sudo asks for no password. That is for testing.</p></details>
-<details><summary>Which hardware works?</summary><p>Everything is in one table: <a href="/#hardware">supported hardware</a>. Calls and mobile data are not ready yet.</p></details>
+<details><summary>Which hardware works?</summary><p>Everything is in one table: <a href="#hardware">supported hardware</a>. Calls and mobile data are not ready yet.</p></details>
 <details><summary>What happens to my Android?</summary><p>It stays when you add Ubuntu Touch as a new system. RobustBoot shows where the space comes from before it changes anything.</p></details>
 <details><summary>How is it made?</summary><p>All scripts and patches are <a href="https://github.com/srisurya97/RobustOS-UbuntuTouch">on GitHub</a>, with <a href="https://github.com/srisurya97/RobustOS-UbuntuTouch/blob/main/docs/FROM-ZERO.md">the whole way from the sources to the home screen</a>. The makers' firmware in the zip belongs to Qualcomm and Xiaomi.</p></details>
 </section></main>
