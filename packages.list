@@ -3,7 +3,7 @@ systemd-sysv udev dbus sudo locales tzdata ca-certificates kmod iproute2 iputils
 # network, sound, sensors, phone
 network-manager wpasupplicant wireless-regdb bluez pipewire-pulse wireplumber libspa-0.2-bluetooth pulseaudio-utils alsa-utils alsa-ucm-conf iio-sensor-proxy
 # the modem: its storage, files and services; SIM, calls and messages (oFono, instead of ModemManager); GPS
-rmtfs tqftpserv qrtr-tools libqmi-utils ofono ofono-scripts telepathy-ofono gpsd
+rmtfs tqftpserv qrtr-tools libqmi-utils ofono ofono-scripts telepathy-ofono nuntium gpsd
 libqt5multimedia5-plugins gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-pipewire gstreamer1.0-libcamera libcamera-ipa libspa-0.2-libcamera systemd-zram-generator
 upower rtkit polkitd accountsservice
 # graphics

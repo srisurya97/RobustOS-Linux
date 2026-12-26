@@ -12,7 +12,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"; mkdir -p "$1"; OUT=$(cd "$1" && pwd)
 docker run --rm -v "$PWD/patches":/patches:ro -v "$OUT":/out ubuntu:26.04 bash -ec '
-export DEBIAN_FRONTEND=noninteractive DEB_BUILD_OPTIONS="nocheck nodoc parallel=4"
+export DEBIAN_FRONTEND=noninteractive DEB_BUILD_OPTIONS="nocheck nodoc parallel=3"
 run() { "$@" > /tmp/log 2>&1 || { tail -40 /tmp/log | cut -c1-300; exit 1; }; }
 K=6BF970E6964F453291FDB4FEA903F8BB602BF71C; P=https://ppa.launchpadcontent.net/lomiri/builds/ubuntu   # ppa:lomiri/builds, as in inside.sh
 G=https://gitlab.com/ubports/development/core

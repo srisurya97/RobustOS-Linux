@@ -52,7 +52,7 @@ v=$(cat /src/VERSION); u=$(sed -n 's/^VERSION_ID="\{0,1\}\([^"]*\).*/\1/p' $R/us
 rm -f $R/etc/os-release; sed -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"RobustOS-UbuntuTouch $v\"/" -e 's/^NAME=.*/NAME="Ubuntu Touch"/' \
     -e 's#^HOME_URL=.*#HOME_URL="https://github.com/srisurya97/RobustOS-UbuntuTouch"#' -e '/^SUPPORT_URL=/d; /^BUG_REPORT_URL=/d; /^PRIVACY_POLICY_URL=/d; /^LOGO=/d' \
     $R/usr/lib/os-release > /tmp/os-release; sed "s/^PRETTY_NAME=.*/$(grep ^PRETTY_NAME= $R/usr/lib/os-release)/" /tmp/os-release > $R/etc/os-release; echo "built on Ubuntu $u"
-u=$(du -sm $R | cut -f1); rm -f /out/rootfs.img; truncate -s $((u * 115 / 100 + 200))M /out/rootfs.img
+u=$(du -sm $R | cut -f1); rm -f /out/rootfs.img; truncate -s $((u * 104 / 100 + 100))M /out/rootfs.img   # little spare room: the zip holds files below 4 GiB
 mke2fs -q -t ext4 -L robustos -O ^orphan_file,^metadata_csum_seed -d $R /out/rootfs.img; echo "rootfs: $u MiB, $(wc -l < /out/packages.txt) packages"
 python3 /src/bootimg.py make /kernel/Image.gz-dtb /src/initramfs/init $R/usr/bin/busybox /out/boot.img
 cp /kernel/version.txt /out/kernel.txt

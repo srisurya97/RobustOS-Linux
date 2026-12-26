@@ -40,7 +40,7 @@ missing here. The camera and the power button are examples.
 | graphics library | [Mesa](https://gitlab.freedesktop.org/mesa/mesa) 26.2.4, Ubuntu's package; driver "freedreno" for the Adreno 505 | two faults corrected in the library |
 | cameras | [libcamera](https://libcamera.org) 0.7 (Ubuntu) and [Plasma Camera](https://invent.kde.org/plasma-mobile/plasma-camera) 2.1.1 (Ubuntu) | black level of both sensors, a start entry, the app built with our patch |
 | permission question, location, settings, phone service | [trust-store](https://gitlab.com/ubports/development/core/trust-store) and [lomiri-location-service](https://gitlab.com/ubports/development/core/lomiri-location-service) at fixed commits; settings and phone service from the Lomiri team's archive | one patch each, see `packages.sh` |
-| SIM, calls, messages | [oFono](https://git.kernel.org/pub/scm/network/ofono/ofono.git) 2.18, `rmtfs`, `tqftpserv` (Ubuntu) | their services, see 10.9 |
+| SIM, calls, messages | [oFono](https://git.kernel.org/pub/scm/network/ofono/ofono.git) 2.19 (Lomiri team's archive), `rmtfs`, `tqftpserv` (Ubuntu) | their services, see 10.9 |
 | sound | PipeWire and WirePlumber (Ubuntu) | sound profiles for both phones, 16-bit samples |
 | firmware: small programs for the chip's own processors | the phone itself, collected once by `tools/firmware.sh` | nothing |
 | calibration: measured at the factory, different in every phone | the `persist` partition of the phone it runs on, at every start | nothing, and it is only read |
@@ -161,7 +161,7 @@ The first run takes longer because it downloads everything; later ones took abou
 | 5 | `adbd` | `bootimg.py take` pulls it out of the RobustBoot image |
 | 6 | inside the new system | language, the user `phone`, services on and off, settings compiled |
 | 7 | `os-release` | the name "RobustOS-UbuntuTouch 0.1", which RobustBoot shows |
-| 8 | `rootfs.img` | `mke2fs -d` turns the folder into one ext4 file |
+| 8 | `rootfs.img` | `mke2fs -d` turns the folder into one ext4 file. It has little spare room, because the zip holds files below 4 GiB; RobustBoot grows it to its partition |
 | 9 | `boot.img` | `bootimg.py make`: kernel, device trees, `initramfs/init`, busybox and the command line, in Android's boot image format, because the bootloader and RobustBoot read that |
 | 10 | the zip | `zip.py` |
 
