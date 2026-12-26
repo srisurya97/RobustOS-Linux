@@ -37,6 +37,9 @@ Tried on one phone, the Xiaomi Redmi 4X (santoni). The Redmi Note 5A Prime (ugg)
 - one file with system, kernel and the makers' firmware for santoni and ugg; nothing is copied from the phone's Android
 - `os-release` in the zip: RobustBoot shows which system it is
 - the installer writes, reads back, compares; the phone's own boot partition is not touched
+- installed on santoni with RobustBoot 0.6.3 beside LineageOS and an older copy of this system, 5 minutes; it starts to the setup
+  assistant with modem, Wi-Fi, sound, graphics and cameras found. It starts from RobustBoot with Linux 7.4 and with Android's 4.19 kernel
+- kernel: [RobustBoot-linux](https://github.com/srisurya97/RobustBoot-linux) commit `2319e3eac`
 
 ## Open
 | Part | State |
