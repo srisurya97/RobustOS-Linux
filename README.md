@@ -22,7 +22,7 @@ Ubuntu Touch, packed by RobustOS: RobustOS is the packaging (build scripts, kern
 The Redmi Note 5A Prime (ugg) is in the same zip and has **not been tried yet**; its cameras are not in the kernel.
 
 ## Install
-With [RobustBoot](https://github.com/srisurya97/RobustBoot) 0.6.3 or newer: Install, choose `RobustOS-UbuntuTouch-<version>.zip`, choose where it goes. It gets a
+With [RobustBoot](https://github.com/srisurya97/RobustBoot) 0.7 or newer: Install, choose `RobustOS-UbuntuTouch-<version>.zip`, choose where it goes. It gets a
 partition and a line in the boot menu of its own; the Android on the phone stays.
 
 The first start asks for language, Wi-Fi, time zone, name and a password or code (the user's name in the Terminal is `phone`). adb over the cable gives a root shell to whoever holds the phone

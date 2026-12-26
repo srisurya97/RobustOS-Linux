@@ -45,7 +45,7 @@ missing here. The camera and the power button are examples.
 | firmware: small programs for the chip's own processors | the phone itself, collected once by `tools/firmware.sh` | nothing |
 | calibration: measured at the factory, different in every phone | the `persist` partition of the phone it runs on, at every start | nothing, and it is only read |
 | `adbd` (developer's cable) | taken out of a RobustBoot image | nothing |
-| boot menu and installer | [RobustBoot](https://github.com/srisurya97/RobustBoot) 0.6.3 or newer | - |
+| boot menu and installer | [RobustBoot](https://github.com/srisurya97/RobustBoot) 0.7 or newer | - |
 
 **Firmware and calibration are not the same thing.** Firmware is identical on every phone of the model, so it can be in the zip.
 Calibration and addresses belong to a single phone and are never shipped.
