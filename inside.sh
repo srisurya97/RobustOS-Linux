@@ -19,7 +19,7 @@ fi
 R=$W/root; rm -rf $R; cp -a $T $R
 sed -i "s|$W/lomiri.gpg|/etc/apt/keyrings/lomiri.gpg|" $R/etc/apt/sources.list $R/etc/apt/sources.list.d/* 2>/dev/null || true
 cp -r --no-preserve=ownership /src/rootfs/. $R/; chmod 755 $R/usr/local/sbin/* $R/usr/local/lib/*
-gcc -O2 -Wall -s -o $R/usr/local/sbin/qmi-gps /src/src/qmi-gps.c
+for x in qmi-gps gps-relay; do gcc -O2 -Wall -s -o $R/usr/local/sbin/$x /src/src/$x.c; done
 sh /src/fixes.sh $R /camera/plasma-camera || exit 1
 V=$(cat /kernel/version.txt); mkdir -p $R/usr/lib/modules; tar -xf /kernel/mods.tar -C $R/usr lib/modules/$V --no-same-owner
 mkdir -p $R/usr/lib/firmware; (cd /firmware; cut -d" " -f3 SHA256SUMS | tar -cf - -T -) | tar -xf - -C $R/usr/lib/firmware --no-same-owner; chmod -R u=rwX,go=rX $R/usr/lib/firmware
@@ -37,7 +37,7 @@ systemctl mask networkd-dispatcher.service rsyslog.service syslog.socket >/dev/n
 systemctl disable cups.service >/dev/null 2>&1; systemctl enable cups.socket cups.path >/dev/null 2>&1
 # the modem: only our own service may start it, with copies of its storage (the package's writes to the partitions)
 systemctl mask rmtfs.service rmtfs-dir.service >/dev/null 2>&1; systemctl disable gpsd.service qrtr-ns.service >/dev/null 2>&1
-systemctl enable modem.service tqftpserv.service ofono.service qmi-gps.service gpsd.socket >/dev/null 2>&1
+systemctl enable modem.service tqftpserv.service ofono.service qmi-gps.service gps-relay.service gpsd.socket >/dev/null 2>&1
 # ringtone and message sound: the preset paths (sounds/ubuntu) do not exist in Ubuntu
 mkdir -p -m 775 /var/lib/AccountsService/users; printf "[com.lomiri.touch.AccountsService.Sound]\nIncomingCallSound='/usr/share/sounds/lomiri/ringtones/Ubuntu.ogg'\nIncomingMessageSound='/usr/share/sounds/lomiri/notifications/Xylo.ogg'\n\n[User]\nSystemAccount=false\n" > /var/lib/AccountsService/users/phone; chmod 600 /var/lib/AccountsService/users/phone
 glib-compile-schemas /usr/share/glib-2.0/schemas

@@ -1,0 +1,11 @@
+[Unit]
+Description=Positions from gpsd for Lomiri's location service
+Before=lomiri-location-service.service
+
+[Service]
+ExecStart=/usr/local/sbin/gps-relay
+DynamicUser=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
