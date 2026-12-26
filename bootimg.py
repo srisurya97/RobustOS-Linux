@@ -50,7 +50,7 @@ def make(kernel, init, busybox, out):
     for p in (k, r, b""):
         sha.update(p + struct.pack("<I", len(p)))
     pad = lambda x: x + b"\0" * (-len(x) % PS)
-    h = struct.pack(HDR, b"ANDROID!", len(k), 0x80008000, len(r), 0x81000000, 0, 0, 0x80000100, PS, 0, 0, b"RobustOS-Linux", cmd, sha.digest(), b"")
+    h = struct.pack(HDR, b"ANDROID!", len(k), 0x80008000, len(r), 0x81000000, 0, 0, 0x80000100, PS, 0, 0, b"RobustOS-UT", cmd, sha.digest(), b"")
     open(out, "wb").write(pad(h) + pad(k) + pad(r))
     print(f"boot.img: {(len(k) + len(r)) >> 20} MiB")
 

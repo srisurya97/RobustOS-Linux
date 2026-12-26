@@ -7,7 +7,7 @@ say() { printf 'ui_print %s\nui_print\n' "$*" > $OUT; }
 stop() { say "Stopped: $*"; exit 1; }
 MIB=@MIB@; SHA=@SHA@
 SYS=/dev/block/by-name/robustos; BOOT=/dev/block/by-name/boot
-say "RobustOS-Linux @VERSION@"
+say "RobustOS-UbuntuTouch @VERSION@"
 d=$(getprop ro.product.device); case $d in santoni|ugg) ;; *) stop "this file is for the Redmi 4X (santoni) and the Redmi Note 5A Prime (ugg), this phone is ${d:-unknown}" ;; esac
 [ -e "$SYS" ] || stop "no partition for it. Install it with RobustBoot 0.6.3 or newer, as a new system"
 n=$($BB blockdev --getsize64 "$SYS") && [ "$((n / 1048576))" -ge "$MIB" ] || stop "the partition is smaller than $MIB MiB"

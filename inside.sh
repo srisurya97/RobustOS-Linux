@@ -46,12 +46,12 @@ ls /usr/share/wayland-sessions /usr/share/xsessions /usr/share/lightdm/sessions 
 C
 dpkg-query --admindir=$R/var/lib/dpkg -W > /out/packages.txt
 v=$(cat /src/VERSION); u=$(sed -n 's/^VERSION_ID="\{0,1\}\([^"]*\).*/\1/p' $R/usr/lib/os-release)
-# os-release: "RobustOS-Linux" for the zip and whoever installs it; inside the system Lomiri shows "Ubuntu Touch" and Ubuntu's own version
-rm -f $R/etc/os-release; sed -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"RobustOS-Linux $v\"/" -e 's/^NAME=.*/NAME="Ubuntu Touch"/' \
-    -e 's#^HOME_URL=.*#HOME_URL="https://github.com/srisurya97/RobustOS-Linux"#' -e '/^SUPPORT_URL=/d; /^BUG_REPORT_URL=/d; /^PRIVACY_POLICY_URL=/d; /^LOGO=/d' \
+# os-release: "RobustOS-UbuntuTouch" for the zip and whoever installs it; inside the system Lomiri shows "Ubuntu Touch" and Ubuntu's own version
+rm -f $R/etc/os-release; sed -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"RobustOS-UbuntuTouch $v\"/" -e 's/^NAME=.*/NAME="Ubuntu Touch"/' \
+    -e 's#^HOME_URL=.*#HOME_URL="https://github.com/srisurya97/RobustOS-UbuntuTouch"#' -e '/^SUPPORT_URL=/d; /^BUG_REPORT_URL=/d; /^PRIVACY_POLICY_URL=/d; /^LOGO=/d' \
     $R/usr/lib/os-release > /tmp/os-release; sed "s/^PRETTY_NAME=.*/$(grep ^PRETTY_NAME= $R/usr/lib/os-release)/" /tmp/os-release > $R/etc/os-release; echo "built on Ubuntu $u"
 u=$(du -sm $R | cut -f1); rm -f /out/rootfs.img; truncate -s $((u * 115 / 100 + 200))M /out/rootfs.img
 mke2fs -q -t ext4 -L robustos -O ^orphan_file,^metadata_csum_seed -d $R /out/rootfs.img; echo "rootfs: $u MiB, $(wc -l < /out/packages.txt) packages"
 python3 /src/bootimg.py make /kernel/Image.gz-dtb /src/initramfs/init $R/usr/bin/busybox /out/boot.img
 cp /kernel/version.txt /out/kernel.txt
-python3 /src/zip.py /out/rootfs.img /out/boot.img /src/installer/update-binary /tmp/os-release "$v" /out/RobustOS-Linux-$v.zip
+python3 /src/zip.py /out/rootfs.img /out/boot.img /src/installer/update-binary /tmp/os-release "$v" /out/RobustOS-UbuntuTouch-$v.zip

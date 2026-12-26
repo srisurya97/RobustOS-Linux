@@ -1,6 +1,6 @@
 # From zero to a home screen
 
-How RobustOS-Linux came to be on a Xiaomi Redmi 4X (santoni): every source, every build step, every fault and how its cause was found, so that
+How RobustOS-UbuntuTouch came to be on a Xiaomi Redmi 4X (santoni): every source, every build step, every fault and how its cause was found, so that
 you can understand it and do it again. State: 25 December 2026, version 0.1, tried on one phone. The Redmi Note 5A Prime (ugg) is
 in the same zip and has not been tried.
 
@@ -69,7 +69,7 @@ Calibration and addresses belong to a single phone and are never shipped.
           └─────────┬──────────┘
                  zip.py
                     ▼
-       RobustOS-Linux-0.1.zip ──► RobustBoot: Install ──► partition + menu entry
+       RobustOS-UbuntuTouch-0.1.zip ──► RobustBoot: Install ──► partition + menu entry
                                                                │
                             home screen ◄── systemd ◄── init ◄─┘ start
 ```
@@ -84,7 +84,7 @@ gives the same result next year.
 | Container image | Made by | For |
 |---|---|---|
 | kernel | two Dockerfiles in RobustBoot, built in this order: `tools/kernel/Dockerfile` as `robustboot-kernel:1` (Debian 13, clang and lld 19), then `families/xiaomi/mi8937/kernel-mainline/Dockerfile` as `robustboot-kernel-mainline:1` (adds Rust) | the kernel |
-| `robustos-linux:1` | this repository's `Dockerfile`: Ubuntu 26.04, `mmdebstrap`, `e2fsprogs`, Python | the system and the zip; `build.sh` makes it by itself |
+| `robustos-ubuntutouch:1` | this repository's `Dockerfile`: Ubuntu 26.04, `mmdebstrap`, `e2fsprogs`, Python | the system and the zip; `build.sh` makes it by itself |
 
 **The kernel source belongs in a Docker volume, not in a folder on the Mac.** Linux has files whose names differ only in
 upper and lower case, and a Mac's disk normally treats those as the same file. For the same reason the kernel's modules travel as one `mods.tar`.
@@ -157,7 +157,7 @@ The first run takes longer because it downloads everything; later ones took abou
 | 4 | modules, firmware | to `/usr/lib/modules` and `/usr/lib/firmware` |
 | 5 | `adbd` | `bootimg.py take` pulls it out of the RobustBoot image |
 | 6 | inside the new system | language, the user `phone`, services on and off, settings compiled |
-| 7 | `os-release` | the name "RobustOS-Linux 0.1", which RobustBoot shows |
+| 7 | `os-release` | the name "RobustOS-UbuntuTouch 0.1", which RobustBoot shows |
 | 8 | `rootfs.img` | `mke2fs -d` turns the folder into one ext4 file |
 | 9 | `boot.img` | `bootimg.py make`: kernel, device trees, `initramfs/init`, busybox and the command line, in Android's boot image format, because the bootloader and RobustBoot read that |
 | 10 | the zip | `zip.py` |
@@ -203,7 +203,7 @@ How the jump from one kernel to the next works is in RobustBoot's
 4. The installer checks the phone's model and the partition's size, writes the system, **reads it back and compares checksums**, then writes `boot.img`.
 5. RobustBoot puts the partition's real name into `root=PARTLABEL=` and `/etc/fstab` and grows the file system to fill the partition.
 
-Installing over an older RobustOS-Linux erases everything in it. Android on the phone stays.
+Installing over an older RobustOS-UbuntuTouch erases everything in it. Android on the phone stays.
 
 *Not proven yet: this path with the zip as it is now. The system on the test phone was written there by an earlier script.*
 
@@ -377,14 +377,14 @@ Results of that kind, on santoni:
 ## 13 The git flow
 | Repository | Holds |
 |---|---|
-| [RobustOS-Linux](https://github.com/srisurya97/RobustOS-Linux) | the system: this repository, branch `main` |
+| [RobustOS-UbuntuTouch](https://github.com/srisurya97/RobustOS-UbuntuTouch) | the system: this repository, branch `main` |
 | [RobustBoot-linux](https://github.com/srisurya97/RobustBoot-linux) | the kernel: drivers, device trees, the phones' full configurations |
 | [RobustBoot](https://github.com/srisurya97/RobustBoot) | boot menu, installer, and the configuration of its own small kernel |
 
 ```
 RobustBoot-linux:  robustboot-mainline-7.4 ──┬──► robustboot-mainline ──► tag
                    (daily work)              └──► robustboot-mainline-7.4-android ──► robustboot-mainline-android
-RobustOS-Linux:    main
+RobustOS-UbuntuTouch:    main
 ```
 Merges go in the direction of the arrows, never back, with `--no-ff`. A main branch gets only what was tried on a phone, and a tag never moves. The full rules are on the
 [kernel's front page](https://github.com/srisurya97/RobustBoot-linux#git-flow).
