@@ -15,7 +15,7 @@ Ubuntu Touch, packed by RobustOS: RobustOS is the packaging (build scripts, kern
 | `apt` | works |
 | battery level | shown |
 | modem | starts, finds the networks around (LTE). SIM, calls and messages: every screen tried with a simulated SIM; **with a real SIM, sound of calls and mobile data not tried** |
-| GPS | the way from the receiver to the map app works; a real position under the open sky not seen yet |
+| GPS | works: the position reaches the map app |
 | location permission | asked once per app; changed in System Settings, Security & Privacy |
 | suspend | not tried in this system |
 

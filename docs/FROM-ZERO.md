@@ -445,7 +445,6 @@ The full list is in [WORKLOG.md](WORKLOG.md). The largest points:
 | video in the browser | decoded by the processor; the browser's engine was built without support for this video chip |
 | sleep | the phone has not gone to sleep in this system yet; it costs battery |
 | light, proximity, compass | the kernel has them, the system does not use them |
-| GPS | the whole way works; a position under the open sky not seen yet |
 | headphones, video recording | not tried in this system |
 | a real SIM | not tried: signal, messages, calls and their sound, mobile data |
 | root over the cable | fine for development, not for a release |
